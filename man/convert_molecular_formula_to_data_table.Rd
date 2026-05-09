@@ -7,7 +7,10 @@
 convert_molecular_formula_to_data_table(
   mf,
   masses = ume::masses,
-  table_format = c("wide", "long")
+  table_format = c("wide", "long"),
+  keep_mf_old = TRUE,
+  isotope_default = c("most_abundant", "lightest"),
+  check_neutral = FALSE
 )
 }
 \arguments{
@@ -18,55 +21,48 @@ convert_molecular_formula_to_data_table(
 containing isotope information for elements, including nominal and exact mass,
 relative abundance, and Hill system order.}
 
-\item{table_format}{A string (two options) that controls the output table format: \code{wide} (DEFAULT, dcast) or \code{long} (normalized, melt)}
+\item{table_format}{A string controlling the output format. Either \code{"wide"}
+(default) or \code{"long"}.}
+
+\item{keep_mf_old}{Logical. If \code{TRUE} (default), the original input formula is
+returned in a column named \code{mf_old}.}
+
+\item{isotope_default}{A string defining which isotope should be used when
+an element is given without explicit isotope notation. Either
+\code{"most_abundant"} (default) or \code{"lightest"}.}
+
+\item{check_neutral}{Logical. If \code{TRUE} (default = \code{FALSE}), input formulas
+are checked with \code{\link[=check_neutral_mf]{check_neutral_mf()}} before parsing.}
 }
 \value{
-A \code{data.table} with:
-\describe{
-\item{mf}{Standardized molecular formula following the Hill order.}
-\item{mf_iso}{Original input molecular formula.}
-\item{mass}{Exact molecular mass calculated from element masses.}
-\item{elements}{Columns for each element present in the formulas, showing the atom count.}
-}
+A \code{data.table} in wide or long format.
 }
 \description{
-Parses a character vector of molecular formulas and returns a \code{data.table} where each row represents
-a molecular formula, and each column corresponds to an element, showing the count of atoms of that element.
-The resulting table follows the \strong{Hill system order} for element arrangement.
+Parses molecular formulas and returns a \code{data.table} where each row
+represents one molecular formula and each element or isotope is represented
+by a separate count column.
 }
 \details{
-This function extracts element counts from molecular formulas, including those with isotopic notation.
-It ensures that only valid elements are included based on a reference table (\code{masses}) and flags invalid entries.
-Duplicate molecular formulas are identified and processed only once, with a warning issued.
+The function supports normal element notation such as \code{C6H12O6} and bracketed
+isotope notation such as \verb{[13C]}, \verb{[13C2]}, and \verb{[18O2]}.
 
-The function internally creates an enriched \code{masses} table to account for isotopic symbols and standard element notation.
-}
-\section{Warnings}{
+Input formulas are parsed using the element symbols and isotope labels
+provided in \code{masses}. This avoids hard-coded element lists and allows rare
+elements to be parsed as long as they are present in \code{masses}.
 
+By default, input formulas are checked with \code{\link[=check_neutral_mf]{check_neutral_mf()}} before
+parsing.
+
+The standardized molecular formula \code{mf} is generated using dynamic Hill
+ordering:
 \itemize{
-\item If duplicate formulas are detected, only unique ones are processed, and a warning is issued.
-\item If invalid element symbols are found, the function stops with an error message.
-\item If a molecular formula contains duplicate isotopes/elements, an error is triggered.
+\item if carbon is present: \code{C}, then \code{H}, then all other elements alphabetically
+\item if carbon is absent: all elements alphabetically, including \code{H}
 }
-}
-
-\section{Notes}{
-
-\itemize{
-\item The function correctly handles isotopic notations such as \verb{[13C]} and \verb{[18O2]}.
-\item The output follows the \strong{Hill order}, meaning \strong{C, H first}, followed by other elements in alphabetical order.
-\item Single-element counts (e.g., \code{C1H4} → \code{CH4}) are formatted without explicit \code{1}.
-}
-}
-
-\examples{
-# Example usage
-molecular_formulas <- c("C10H23NO4", "C10H24N4O2S", "C6[13C2]H12[18O2]ONaCl")
-convert_molecular_formula_to_data_table(molecular_formulas)
-
 }
 \seealso{
 Other molecular formula functions: 
+\code{\link{check_neutral_mf}()},
 \code{\link{convert_data_table_to_molecular_formulas}()}
 }
 \concept{molecular formula functions}

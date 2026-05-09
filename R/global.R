@@ -2,6 +2,7 @@
 utils::globalVariables(c('masses','mz','isotope','valence','label','dbe','mf','mf_id',
                          '12C', '1H', '14N', '16O', '31P', '32S'
                          , 'bl'
+                         , 'ume_logo_raster'
                          ,'file_id','peak_id','mass','m','m_min','m_max','category','info1','info2','info3'
                          ,'cas','mw','import_date','ppm_filt','i_magnitude','s_n','res','vkey'
                          ,'m_cal','nm','del','ppm'

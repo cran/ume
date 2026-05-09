@@ -5,61 +5,73 @@
 #' option to convert the plot to an interactive plotly object.
 #'
 #' @inheritParams main_docu
-#' @inheritDotParams f_colorz
-#' @param df A data frame containing the data. The columns `16O` (number of oxygen atoms), `dbe` (DBE values),
-#'           and the column specified in `z_var` should be present in the data.
+#' @inheritDotParams uplot_wrapper
 #'
-#' @return A ggplot object or a plotly object depending on the `plotly` argument.
-# @importFrom ggplot2 ggplot geom_point scale_color_gradientn labs theme_minimal theme annotation_custom
-#' @import ggplot2 data.table
-#' @importFrom plotly ggplotly
+#' @return A ggplot or plotly object.
+#' @family uplots
 #'
 # @examples
-# uplot_dbe_vs_o(df = mf_data_demo, z_var = "ri", plotly = TRUE)
+# uplot_dbe_vs_o(mfd = mf_data_demo, z_var = "norm_int", plotly = TRUE)
 
-uplot_dbe_vs_o <- function(df,
-                             z_var = "norm_int",
-                             palname = "redblue",
-                             col_bar = TRUE,
-                             tf = FALSE,
-                             logo = TRUE,
-                             cex.axis = 12,  # Size of axis text
-                             cex.lab = 15,   # Size of axis label
-                             plotly = FALSE,  # Option to return plotly object
+uplot_dbe_vs_o <- function(mfd,
+                           z_var = "norm_int",
+                           fun = median,
+                           palname = "redblue",
+                           tf = FALSE,
+                           size_dots = 1.5,
                              ...
 )
 {
-  # Check if required columns are present
-  if (!all(c("16O", "dbe", z_var) %in% names(df))) {
-    stop("Error: '16O', 'dbe', or the specified 'z_var' column not found in the data frame.")
-  }
-
   zz <- NULL
 
-  # Prepare data for plotting
-  df_dbe_vs_o <- df[, .(`16O`, dbe, zz = get(z_var))]
-  setorder(df_dbe_vs_o, zz)
+  mfd <- data.table::as.data.table(mfd)
 
-  # Apply color scheme based on the z_var values
-  z_col <- f_colorz(df_dbe_vs_o$zz, ...)
+  # -------------------- Declarative mapping --------------------
+  .aes_map <- list(
+    x      = "16O",
+    y      = "dbe",
+    colour = z_var
+  )
 
-  # Create the basic ggplot
-  p <- ggplot(df_dbe_vs_o, aes(x = `16O`, y = dbe, color = zz)) +
-    geom_point(size = 2, alpha = 0.8) +
-    scale_color_gradientn(colors = f_colorz(z_col)) +
-    labs(x = "Oxygen atoms", y = "DBE", title = "DBE vs Oxygen Atoms") +
-    theme_minimal() +
-    theme(
-      axis.text = element_text(size = cex.axis),
-      axis.title = element_text(size = cex.lab),
-      plot.title = element_text(size = cex.lab + 1),
-      legend.position = "none"
-    )
+  # -------------------- Validation -----------------------------
+  .uplots_require_columns(
+    mfd,
+    required = unique(unlist(.aes_map)),
+    fun_name = "uplot_dbe_vs_o()"
+  )
 
-  # Convert to plotly if requested
-  if (plotly) {
-    return(plotly::ggplotly(p))
-  } else {
-    return(p)
+  if (!is.function(fun)) {
+    stop("'fun' must be a function (e.g. median, mean, max).", call. = FALSE)
   }
+
+  # --- Prepare data -----------------------------------------------------------
+  # Prepare data for plotting
+  mfd_plot <- mfd[, .(zz = as.numeric(fun(get(z_var), na.rm = TRUE)), N=.N),
+                  by = .(`16O`, dbe)]
+
+  # Apply optional log-transform
+  if (isTRUE(tf)) {
+    if (any(mfd_plot$zz <= 0))
+      stop("Log transform requires positive values.")
+    mfd_plot[, zz := log10(zz)]
+  }
+
+  # -------------------- Base plot ------------------------------
+  p <- ggplot2::ggplot(
+    mfd_plot,
+    ggplot2::aes(x = `16O`, y = dbe, colour = zz)
+  ) +
+    ggplot2::geom_point()
+
+  # -------------------- Delegate semantics ---------------------
+  p <- uplot_wrapper(
+    p,
+    title      = "DBE vs 16O atoms",
+    map_labels = .aes_map,
+    size_dots  = size_dots,
+    fun_label = deparse(substitute(fun)),
+    ...
+  )
+
+  return(p)
 }

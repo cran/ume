@@ -7,17 +7,15 @@
 theme_uplots(base_size = 12, base_family = "")
 }
 \arguments{
-\item{base_size}{Numeric base font size (default = 12).}
+\item{base_size}{Numeric base font size.}
 
-\item{base_family}{Base font family.}
+\item{base_family}{Font family.}
 }
 \value{
 A ggplot2 theme object.
 }
 \description{
 Applies a clean UME-style theme used across all uplot_* visualisations.
-Matches the styling of \code{uplot_vk()}: white background, no grid,
-black axis lines, black ticks, and consistent font sizing.
 }
 \details{
 Unified UME Theme for All uplot_* Functions

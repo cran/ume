@@ -61,7 +61,7 @@ classify_files <- function(
     search_col = "link_rawdata",
     id_col = "file_id",
     patterns = list(
-      blank     = c("blk", "blank", "MQ"),
+      blank     = c("blk", "blank", "mq"),
       standard  = c("srfa", "standard"),
       pool      = c("pool")
     ),

@@ -1,6 +1,6 @@
 #' @title Plot DBE vs Carbon Atoms
 #' @name uplot_dbe_vs_c
-#' @family plots
+#' @family uplots
 #'
 #' @description
 #' Creates a scatter plot of DBE (double bond equivalents) vs. number of carbon
@@ -8,13 +8,19 @@
 #' follows the same stylistic conventions as the other uplot_* functions,
 #' including the unified theme and optional UME caption.
 #'
-#' @inheritParams main_docu
-#' @inheritDotParams f_colorz
+#' This approach follows the DBE/C concept introduced for identifying
+#' aromatic sub-structures in a molecular formula.
 #'
-#' @param df A data.table containing columns:
-#'        `12C`, `dbe`, and the variable given in `z_var`.
-#' @param z_var Variable used for color coding (default `"norm_int"`).
-#' @param plotly If TRUE, returns a plotly interactive plot.
+#' @inheritParams main_docu
+#' @inheritDotParams uplot_wrapper
+#'
+#' @references
+#' Hockaday, W. C., Grannas, A. M., Kim, S., & Hatcher, P. G. (2006).
+#' Direct molecular evidence for the degradation and mobility of black carbon in soils
+#' from ultrahigh-resolution mass spectral analysis of dissolved organic matter from a
+#' fire-impacted forest soil.
+#' \emph{Organic Geochemistry}, 37(4), 501–510.
+#' \doi{10.1016/j.orggeochem.2005.11.003}
 #'
 #' @return A ggplot2 object or a plotly object (if `plotly = TRUE`).
 #'
@@ -22,80 +28,65 @@
 #' uplot_dbe_vs_c(mf_data_demo, z_var = "norm_int")
 #'
 #' @export
+
 uplot_dbe_vs_c <- function(
-    df,
+    mfd,
     z_var = "norm_int",
+    fun = median,
     palname = "redblue",
-    col_bar = TRUE,
     tf = FALSE,
-    logo = TRUE,
-    gg_size = 12,
-    plotly = FALSE,
+    size_dots = 1.5,
     ...
 ) {
 
-  # --- Column validation -------------------------------------------------------
-  required <- c("12C", "dbe", z_var)
-  missing  <- setdiff(required, names(df))
-  if (length(missing))
-    stop("Missing required columns: ", paste(missing, collapse = ", "))
-
-  df <- data.table::as.data.table(df)
   zz <- NULL
 
-  # --- Prepare data -----------------------------------------------------------
-  df_plot <- df[, .(`12C`, dbe, zz = get(z_var))]
+  mfd <- data.table::as.data.table(mfd)
+
+  # -------------------- Declarative mapping --------------------
+  .aes_map <- list(
+    x      = "12C",
+    y      = "dbe",
+    colour = z_var
+  )
+
+  # -------------------- Validation -----------------------------
+  .uplots_require_columns(
+    mfd,
+    required = unique(unlist(.aes_map)),
+    fun_name = "uplot_dbe_vs_c()"
+  )
+
+  if (!is.function(fun)) {
+    stop("'fun' must be a function (e.g. median, mean, max).", call. = FALSE)
+  }
+
+  # -------------------- Prepare data ---------------------------
+  mfd_plot <- mfd[, .(zz = as.numeric(fun(get(z_var), na.rm = TRUE)), N=.N),
+                  by = .(`12C`, dbe)]
 
   # Apply optional log-transform
   if (isTRUE(tf)) {
-    if (any(df_plot$zz <= 0))
+    if (any(mfd_plot$zz <= 0))
       stop("Log transform requires positive values.")
-    df_plot[, zz := log10(zz)]
+    mfd_plot[, zz := log10(zz)]
   }
 
-  # --- Build color palette -----------------------------------------------------
-  pal <- f_colorz(df_plot$zz, palname = palname,
-                  return_palette = TRUE, ...)
+  # -------------------- Base plot ------------------------------
+  p <- ggplot2::ggplot(
+    mfd_plot,
+    ggplot2::aes(x = `12C`, y = dbe, colour = zz)
+  ) +
+    ggplot2::geom_point()
 
-  # --- Base ggplot -------------------------------------------------------------
-  p <- ggplot2::ggplot(df_plot, aes(x = `12C`, y = dbe, color = zz)) +
-    ggplot2::geom_point(size = 2, alpha = 0.85) +
-    ggplot2::scale_color_gradientn(
-      colours = pal,
-      name = z_var,
-      guide = if (col_bar) "colourbar" else "none"
-    ) +
-    ggplot2::labs(
-      title = "DBE vs Carbon Atoms",
-      x = "Carbon atoms",
-      y = "DBE",
-      caption = if (logo) "UltraMassExplorer" else NULL
-    ) +
-    theme_uplots(base_size = gg_size)
-
-  # --- Return plotly version if requested -------------------------------------
-  if (isTRUE(plotly)) {
-    pp <- plotly::ggplotly(p)
-
-    # Ensure caption appears in plotly
-    if (logo) {
-      pp <- pp |>
-        plotly::layout(
-          annotations = list(
-            list(
-              text = "<i>UltraMassExplorer</i>",
-              xref = "paper", yref = "paper",
-              x = 1, y = -0.12,
-              xanchor = "right", yanchor = "auto",
-              showarrow = FALSE,
-              font = list(size = gg_size, color = "gray40")
-            )
-          )
-        )
-    }
-
-    return(pp)
-  }
+  # -------------------- Delegate semantics ---------------------
+  p <- uplot_wrapper(
+    p,
+    map_labels = .aes_map,
+    size_dots  = size_dots,
+    fun_label = deparse(substitute(fun)),
+    ...
+  )
 
   return(p)
 }

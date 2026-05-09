@@ -12,7 +12,7 @@
 
 <meta name="author" content="Boris Koch" />
 
-<meta name="date" content="2025-12-08" />
+<meta name="date" content="2026-05-09" />
 
 <title>ume</title>
 
@@ -342,7 +342,7 @@ code > span.er { color: #a61717; background-color: #e3d2d2; }
 <h1 class="title toc-ignore">ume</h1>
 <h3 class="subtitle">Getting Started with UltraMassExplorer</h3>
 <h4 class="author">Boris Koch</h4>
-<h4 class="date">2025-12-08</h4>
+<h4 class="date">2026-05-09</h4>
 
 
 
@@ -367,8 +367,11 @@ file.</p>
 <p><strong>Molecular formula assignment</strong> is based on the <a href="#formula_library">molecular formula library</a>
 (<code>formula_library</code>). Two ready-to-use libraries can be
 downloaded from Zenodo:</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co"># lib &lt;- download_library(&quot;lib_02.rds&quot;)</span></span>
-<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="co"># lib &lt;- download_library(&quot;lib_05.rds&quot;)</span></span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>lib <span class="ot">&lt;-</span> <span class="fu">download_library</span>(<span class="st">&quot;lib_02.rds&quot;</span>, <span class="at">dest =</span> <span class="fu">paste0</span>(<span class="fu">dirname</span>(<span class="fu">getwd</span>()), <span class="st">&quot;/lib_02.rds&quot;</span>))</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="co"># lib &lt;- download_library(&quot;lib_05.rds&quot;, dest = paste0(dirname(getwd()), &quot;/lib_05.rds&quot;))</span></span></code></pre></div>
+<p>If you provide a local path with the argument <code>dest =</code>,
+the download will be performed only once. Thereafter the local copy will
+be loaded.</p>
 <p>For quick-starting the demo library (<code>ume::lib_demo</code>) can
 be used.</p>
 </div>
@@ -391,87 +394,115 @@ etc.).</li>
 <h3>All of these tasks can be executed in just two steps:</h3>
 <div id="formula-assignment-and-calculation-of-evaluation-parameters" class="section level4">
 <h4>Formula assignment and calculation of evaluation parameters</h4>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>mfd <span class="ot">&lt;-</span> <span class="fu">ume_assign_formulas</span>(<span class="at">pl =</span> peaklist_demo, <span class="at">formula_library =</span> lib,</span>
-<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>    <span class="at">pol =</span> <span class="st">&quot;neg&quot;</span>, <span class="at">ma_dev =</span> <span class="fl">0.5</span>, <span class="at">remove_isotopes =</span> T)</span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>  mfd <span class="ot">&lt;-</span> <span class="fu">ume_assign_formulas</span>(<span class="at">pl =</span> peaklist_demo,</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>                             <span class="at">formula_library =</span> lib, </span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>                             <span class="at">pol =</span> <span class="st">&quot;neg&quot;</span>, </span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>                             <span class="at">ma_dev =</span> <span class="fl">0.5</span>, </span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>                             <span class="at">remove_isotopes =</span> T)</span></code></pre></div>
 </div>
 <div id="formula-filtering-subsetting-and-normalization" class="section level4">
 <h4>Formula filtering (subsetting) and normalization</h4>
-<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>mfd_filt <span class="ot">&lt;-</span> <span class="fu">ume_filter_formulas</span>(<span class="at">mfd =</span> mfd, <span class="at">remove_isotopes =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>    <span class="at">normalization =</span> <span class="st">&quot;bp&quot;</span>, <span class="at">norm_int_min =</span> <span class="fl">0.5</span>, <span class="at">blank_file_ids =</span> <span class="dv">1</span>,</span>
-<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>    <span class="at">blank_prevalence =</span> <span class="fl">0.5</span>, <span class="at">dbe_o_max =</span> <span class="dv">10</span>, <span class="at">oc_min =</span> <span class="fl">0.2</span>, <span class="at">oc_max =</span> <span class="fl">1.2</span>,</span>
-<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>    <span class="at">c_iso_check =</span> <span class="cn">TRUE</span>, <span class="at">dbe_max =</span> <span class="dv">30</span>, <span class="at">p_min =</span> <span class="dv">0</span>, <span class="at">p_max =</span> <span class="dv">0</span>, <span class="at">mz_min =</span> <span class="dv">150</span>,</span>
-<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>    <span class="at">mz_max =</span> <span class="dv">650</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>  mfd_filt <span class="ot">&lt;-</span> <span class="fu">ume_filter_formulas</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>    <span class="at">mfd =</span> mfd,</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>    <span class="at">remove_isotopes =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>    <span class="at">normalization =</span> <span class="st">&quot;bp&quot;</span>,</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>    <span class="at">norm_int_min =</span> <span class="fl">0.5</span>,</span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>    <span class="at">blank_file_ids =</span> <span class="dv">1</span>,</span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>    <span class="at">blank_prevalence =</span> <span class="fl">0.5</span>,</span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>    <span class="at">dbe_o_max =</span> <span class="dv">10</span>,</span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a>    <span class="at">oc_min =</span> <span class="fl">0.2</span>, <span class="at">oc_max =</span> <span class="fl">1.2</span>,</span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a>    <span class="at">c_iso_check =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a>    <span class="at">dbe_max =</span> <span class="dv">30</span>,</span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a>    <span class="at">p_min =</span> <span class="dv">0</span>, <span class="at">p_max =</span> <span class="dv">0</span>,</span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a>    <span class="at">mz_min =</span> <span class="dv">150</span>, <span class="at">mz_max =</span> <span class="dv">650</span></span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a>    )</span></code></pre></div>
 </div>
 </div>
 <div id="alternatively-the-workflow-can-be-performed-in-single-steps" class="section level3">
 <h3>Alternatively, the workflow can be performed in single steps:</h3>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="co"># Step 1: Assign formulas (checks the peaklist format and</span></span>
-<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="co"># calculates neutral masses and mass accuracy)</span></span>
-<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co"># calc_neutral_mass() and calc_ma_abs()</span></span>
-<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>mfd <span class="ot">&lt;-</span> <span class="fu">assign_formulas</span>(<span class="at">pl =</span> ume<span class="sc">::</span>peaklist_demo, <span class="at">formula_library =</span> ume<span class="sc">::</span>lib_demo,</span>
-<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>    <span class="at">pol =</span> <span class="st">&quot;neg&quot;</span>, <span class="at">ma_dev =</span> <span class="fl">0.5</span>, <span class="at">verbose =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a></span>
-<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co"># Step 2: Verify the existence of the major isotope signals</span></span>
-<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co"># and their magnitudes</span></span>
-<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a>mfd <span class="ot">&lt;-</span> <span class="fu">eval_isotopes</span>(<span class="at">mfd =</span> mfd, <span class="at">remove_isotopes =</span> <span class="cn">TRUE</span>, <span class="at">verbose =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a></span>
-<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="co"># Step 3: Calculate evaluation parameters</span></span>
-<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a>mfd <span class="ot">&lt;-</span> <span class="fu">calc_eval_params</span>(<span class="at">mfd =</span> mfd, <span class="at">verbose =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a></span>
-<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a><span class="co"># Step 4: Add known classification for formulas to do: the</span></span>
-<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a><span class="co"># categories should be listed in one column containing the</span></span>
-<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a><span class="co"># category assignment</span></span>
-<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a>mfd <span class="ot">&lt;-</span> <span class="fu">add_known_mf</span>(<span class="at">mfd =</span> mfd)</span>
-<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a></span>
-<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a><span class="co"># Step 5: Remove all formulas that occur in one or more</span></span>
-<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a><span class="co"># blank analyses The demo peaklist contains one blank</span></span>
-<span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a><span class="co"># spectrum named &#39;Blank&#39; (file_id = 1) This removes all</span></span>
-<span id="cb5-22"><a href="#cb5-22" tabindex="-1"></a><span class="co"># molecular formulas recorded in the blank from the entire</span></span>
-<span id="cb5-23"><a href="#cb5-23" tabindex="-1"></a><span class="co"># dataset</span></span>
-<span id="cb5-24"><a href="#cb5-24" tabindex="-1"></a>mfd <span class="ot">&lt;-</span> <span class="fu">remove_blanks</span>(<span class="at">mfd =</span> mfd, <span class="at">blank_file_ids =</span> <span class="dv">1</span>, <span class="at">blank_prevalence =</span> <span class="dv">0</span>)</span>
-<span id="cb5-25"><a href="#cb5-25" tabindex="-1"></a></span>
-<span id="cb5-26"><a href="#cb5-26" tabindex="-1"></a><span class="co"># Step 6: Filter formula table according to evaluation</span></span>
-<span id="cb5-27"><a href="#cb5-27" tabindex="-1"></a><span class="co"># parameters (generated in step 3)</span></span>
-<span id="cb5-28"><a href="#cb5-28" tabindex="-1"></a>mfd_filt <span class="ot">&lt;-</span> <span class="fu">filter_mf_data</span>(<span class="at">mfd =</span> mfd, <span class="at">select_file_ids =</span> <span class="dv">2</span><span class="sc">:</span><span class="dv">5</span>,</span>
-<span id="cb5-29"><a href="#cb5-29" tabindex="-1"></a>    <span class="at">dbe_o_max =</span> <span class="dv">10</span>, <span class="at">oc_min =</span> <span class="fl">0.2</span>, <span class="at">oc_max =</span> <span class="fl">1.2</span>, <span class="at">verbose =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb5-30"><a href="#cb5-30" tabindex="-1"></a></span>
-<span id="cb5-31"><a href="#cb5-31" tabindex="-1"></a><span class="co"># Step 7: Normalize intensities</span></span>
-<span id="cb5-32"><a href="#cb5-32" tabindex="-1"></a>mfd_filt <span class="ot">&lt;-</span> <span class="fu">calc_norm_int</span>(<span class="at">mfd =</span> mfd_filt, <span class="at">normalization =</span> <span class="st">&quot;bp&quot;</span>,</span>
-<span id="cb5-33"><a href="#cb5-33" tabindex="-1"></a>    <span class="at">verbose =</span> <span class="cn">TRUE</span>)</span>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="co"># Step 1: Assign formulas (checks the peaklist format and calculates neutral masses and mass accuracy)</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  <span class="co"># calc_neutral_mass() and calc_ma_abs()</span></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>  mfd <span class="ot">&lt;-</span> <span class="fu">assign_formulas</span>(<span class="at">pl =</span> ume<span class="sc">::</span>peaklist_demo, <span class="at">formula_library =</span> ume<span class="sc">::</span>lib_demo,</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>                        <span class="at">pol =</span> <span class="st">&quot;neg&quot;</span>, <span class="at">ma_dev =</span> <span class="fl">0.5</span>, <span class="at">verbose =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>                        </span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="co"># Step 2: Verify the existence of the major isotope signals and their magnitudes</span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>  mfd <span class="ot">&lt;-</span> <span class="fu">eval_isotopes</span>(<span class="at">mfd =</span> mfd, <span class="at">remove_isotopes =</span> <span class="cn">TRUE</span>, <span class="at">verbose =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="co"># Step 3: Calculate evaluation parameters</span></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a>  mfd <span class="ot">&lt;-</span> <span class="fu">calc_eval_params</span>(<span class="at">mfd =</span> mfd, <span class="at">verbose =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a></span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a><span class="co"># Step 4: Add known classification for formulas</span></span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a>  <span class="co"># to do: the categories should be listed in one column containing the category assignment</span></span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a>  mfd <span class="ot">&lt;-</span> <span class="fu">add_known_mf</span>(<span class="at">mfd =</span> mfd)</span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a></span>
+<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a><span class="co"># Step 5: Remove all formulas that occur in one or more blank analyses</span></span>
+<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a>  <span class="co"># The demo peaklist contains one blank spectrum named &quot;Blank&quot; (file_id = 1)</span></span>
+<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a>  <span class="co"># This removes all molecular formulas recorded in the blank from the entire dataset</span></span>
+<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a>  mfd <span class="ot">&lt;-</span> <span class="fu">remove_blanks</span>(<span class="at">mfd =</span> mfd, <span class="at">blank_file_ids =</span> <span class="dv">1</span>, <span class="at">blank_prevalence =</span> <span class="dv">0</span>)</span>
+<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a>  </span>
+<span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a><span class="co"># Step 6: Filter formula table according to evaluation parameters (generated in step 3)</span></span>
+<span id="cb5-22"><a href="#cb5-22" tabindex="-1"></a>  mfd_filt <span class="ot">&lt;-</span> <span class="fu">filter_mf_data</span>(<span class="at">mfd =</span> mfd, </span>
+<span id="cb5-23"><a href="#cb5-23" tabindex="-1"></a>                             <span class="at">select_file_ids =</span> <span class="dv">2</span><span class="sc">:</span><span class="dv">5</span>,</span>
+<span id="cb5-24"><a href="#cb5-24" tabindex="-1"></a>                             <span class="at">dbe_o_max =</span> <span class="dv">10</span>,</span>
+<span id="cb5-25"><a href="#cb5-25" tabindex="-1"></a>                             <span class="at">oc_min =</span> <span class="fl">0.2</span>,</span>
+<span id="cb5-26"><a href="#cb5-26" tabindex="-1"></a>                             <span class="at">oc_max =</span> <span class="fl">1.2</span>,</span>
+<span id="cb5-27"><a href="#cb5-27" tabindex="-1"></a>                             <span class="at">verbose =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb5-28"><a href="#cb5-28" tabindex="-1"></a>    </span>
+<span id="cb5-29"><a href="#cb5-29" tabindex="-1"></a><span class="co"># Step 7: Normalize intensities</span></span>
+<span id="cb5-30"><a href="#cb5-30" tabindex="-1"></a>  mfd_filt <span class="ot">&lt;-</span> <span class="fu">calc_norm_int</span>(<span class="at">mfd =</span> mfd_filt, <span class="at">normalization =</span> <span class="st">&quot;bp&quot;</span>, <span class="at">verbose =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb5-31"><a href="#cb5-31" tabindex="-1"></a>  </span>
+<span id="cb5-32"><a href="#cb5-32" tabindex="-1"></a><span class="co"># Step 8: Filter by (relative) peak magnitude (in this case: &gt;= 5 percent base peak intensity)</span></span>
+<span id="cb5-33"><a href="#cb5-33" tabindex="-1"></a>  mfd_filt <span class="ot">&lt;-</span> <span class="fu">filter_int</span>(<span class="at">mfd =</span> mfd_filt, <span class="at">norm_int_min =</span> <span class="fl">0.5</span>, <span class="at">verbose =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb5-34"><a href="#cb5-34" tabindex="-1"></a></span>
-<span id="cb5-35"><a href="#cb5-35" tabindex="-1"></a><span class="co"># Step 8: Filter by (relative) peak magnitude (in this</span></span>
-<span id="cb5-36"><a href="#cb5-36" tabindex="-1"></a><span class="co"># case: &gt;= 5 percent base peak intensity)</span></span>
-<span id="cb5-37"><a href="#cb5-37" tabindex="-1"></a>mfd_filt <span class="ot">&lt;-</span> <span class="fu">filter_int</span>(<span class="at">mfd =</span> mfd_filt, <span class="at">norm_int_min =</span> <span class="fl">0.5</span>, <span class="at">verbose =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb5-38"><a href="#cb5-38" tabindex="-1"></a></span>
-<span id="cb5-39"><a href="#cb5-39" tabindex="-1"></a><span class="co"># Step 9: Normalize intensities</span></span>
-<span id="cb5-40"><a href="#cb5-40" tabindex="-1"></a>mfd_filt <span class="ot">&lt;-</span> <span class="fu">calc_norm_int</span>(<span class="at">mfd =</span> mfd_filt, <span class="at">normalization =</span> <span class="st">&quot;bp&quot;</span>,</span>
-<span id="cb5-41"><a href="#cb5-41" tabindex="-1"></a>    <span class="at">verbose =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb5-42"><a href="#cb5-42" tabindex="-1"></a></span>
-<span id="cb5-43"><a href="#cb5-43" tabindex="-1"></a><span class="co"># Step 10: Order the columns of the results table</span></span>
-<span id="cb5-44"><a href="#cb5-44" tabindex="-1"></a>mfd_filt <span class="ot">&lt;-</span> <span class="fu">order_columns</span>(<span class="at">mfd =</span> mfd_filt)</span></code></pre></div>
+<span id="cb5-35"><a href="#cb5-35" tabindex="-1"></a><span class="co"># Step 9: Normalize intensities</span></span>
+<span id="cb5-36"><a href="#cb5-36" tabindex="-1"></a>  mfd_filt <span class="ot">&lt;-</span> <span class="fu">calc_norm_int</span>(<span class="at">mfd =</span> mfd_filt, <span class="at">normalization =</span> <span class="st">&quot;bp&quot;</span>, <span class="at">verbose =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb5-37"><a href="#cb5-37" tabindex="-1"></a>  </span>
+<span id="cb5-38"><a href="#cb5-38" tabindex="-1"></a><span class="co"># Step 10: Order the columns of the results table  </span></span>
+<span id="cb5-39"><a href="#cb5-39" tabindex="-1"></a>  mfd_filt <span class="ot">&lt;-</span> <span class="fu">order_columns</span>(<span class="at">mfd =</span> mfd_filt)  </span>
+<span id="cb5-40"><a href="#cb5-40" tabindex="-1"></a></span>
+<span id="cb5-41"><a href="#cb5-41" tabindex="-1"></a><span class="co"># Alternative using pipe operator:</span></span>
+<span id="cb5-42"><a href="#cb5-42" tabindex="-1"></a>  mf_data_demo <span class="sc">|&gt;</span></span>
+<span id="cb5-43"><a href="#cb5-43" tabindex="-1"></a>    <span class="fu">eval_isotopes</span>(<span class="at">remove_isotopes =</span> T) <span class="sc">|&gt;</span></span>
+<span id="cb5-44"><a href="#cb5-44" tabindex="-1"></a>    <span class="fu">calc_eval_params</span>() <span class="sc">|&gt;</span></span>
+<span id="cb5-45"><a href="#cb5-45" tabindex="-1"></a>    <span class="fu">add_known_mf</span>() <span class="sc">|&gt;</span></span>
+<span id="cb5-46"><a href="#cb5-46" tabindex="-1"></a>    <span class="fu">order_columns</span>()</span></code></pre></div>
 </div>
 </div>
 <div id="visualization-and-statistics" class="section level2">
 <h2>2. Visualization and statistics</h2>
-<p><strong>(documentation to be expanded)</strong></p>
+<p><strong>Selected plot functions:</strong></p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="co"># Mass spectrum</span></span>
-<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="fu">uplot_ms</span>(<span class="at">pl =</span> ume<span class="sc">::</span>peaklist_demo, <span class="at">label =</span> <span class="st">&quot;file&quot;</span>)</span>
-<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a></span>
-<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co"># Summary statistics</span></span>
-<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="fu">calc_data_summary</span>(<span class="at">mfd =</span> ume<span class="sc">::</span>mf_data_demo)</span>
-<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a></span>
-<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co"># Mass accuracy</span></span>
-<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="fu">uplot_freq_ma</span>(<span class="at">mfd =</span> ume<span class="sc">::</span>mf_data_demo)</span>
-<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a></span>
-<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co"># Element frequency</span></span>
-<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="fu">uplot_freq</span>(<span class="at">mfd =</span> ume<span class="sc">::</span>mf_data_demo, <span class="at">var =</span> <span class="st">&quot;14N&quot;</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>  <span class="fu">uplot_ms</span>(<span class="at">pl =</span> ume<span class="sc">::</span>peaklist_demo, <span class="at">label =</span> <span class="st">&quot;file&quot;</span>, </span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>           <span class="at">plotly =</span> T,</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>           <span class="at">logo =</span> F)</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co"># Multivariate statistics</span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>  <span class="co"># Multi-dimensional scaling:</span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>    <span class="fu">uplot_cluster</span>(mf_data_demo[file <span class="sc">!=</span> <span class="st">&quot;Blank&quot;</span>], <span class="at">grp =</span> <span class="st">&quot;file&quot;</span>, <span class="at">int_col =</span> <span class="st">&quot;i_magnitude&quot;</span>)<span class="sc">$</span>mds</span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a>    </span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a>  <span class="co"># Cluster dendrogram</span></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a>    <span class="fu">uplot_cluster</span>(mf_data_demo[file <span class="sc">!=</span> <span class="st">&quot;Blank&quot;</span>], <span class="at">grp =</span> <span class="st">&quot;file&quot;</span>, <span class="at">int_col =</span> <span class="st">&quot;i_magnitude&quot;</span>)<span class="sc">$</span>dendrogram</span>
 <span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a></span>
-<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a><span class="co"># van Krevelen</span></span>
-<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a><span class="fu">uplot_vk</span>(<span class="at">mfd =</span> ume<span class="sc">::</span>mf_data_demo, <span class="at">size_dots =</span> <span class="dv">3</span>)</span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a><span class="co"># Summary statistics</span></span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a>  <span class="fu">calc_data_summary</span>(<span class="at">mfd =</span> ume<span class="sc">::</span>mf_data_demo)</span>
 <span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a></span>
-<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a><span class="co"># Precision isotope abundance:</span></span>
-<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a><span class="fu">uplot_isotope_precision</span>(<span class="at">mfd =</span> ume<span class="sc">::</span>mf_data_demo, <span class="at">z_var =</span> <span class="st">&quot;nsp_tot&quot;</span>,</span>
-<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a>    <span class="at">tf =</span> F)</span></code></pre></div>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a><span class="co"># Mass accuracy</span></span>
+<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a>  <span class="fu">uplot_freq_ma</span>(<span class="at">mfd =</span> ume<span class="sc">::</span>mf_data_demo)</span>
+<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a>  </span>
+<span id="cb6-19"><a href="#cb6-19" tabindex="-1"></a><span class="co"># Element frequency</span></span>
+<span id="cb6-20"><a href="#cb6-20" tabindex="-1"></a>  <span class="fu">uplot_freq</span>(<span class="at">mfd =</span> ume<span class="sc">::</span>mf_data_demo, <span class="at">var =</span> <span class="st">&quot;14N&quot;</span>)</span>
+<span id="cb6-21"><a href="#cb6-21" tabindex="-1"></a></span>
+<span id="cb6-22"><a href="#cb6-22" tabindex="-1"></a><span class="co"># van Krevelen </span></span>
+<span id="cb6-23"><a href="#cb6-23" tabindex="-1"></a>  <span class="fu">uplot_vk</span>(<span class="at">mfd =</span> ume<span class="sc">::</span>mf_data_demo, <span class="at">size_dots =</span> <span class="dv">3</span>)</span>
+<span id="cb6-24"><a href="#cb6-24" tabindex="-1"></a>  </span>
+<span id="cb6-25"><a href="#cb6-25" tabindex="-1"></a><span class="co"># Precision isotope abundance</span></span>
+<span id="cb6-26"><a href="#cb6-26" tabindex="-1"></a>  <span class="fu">uplot_isotope_precision</span>(<span class="at">mfd =</span> ume<span class="sc">::</span>mf_data_demo, </span>
+<span id="cb6-27"><a href="#cb6-27" tabindex="-1"></a>                          <span class="at">z_var =</span> <span class="st">&quot;nsp_tot&quot;</span>, </span>
+<span id="cb6-28"><a href="#cb6-28" tabindex="-1"></a>                          <span class="at">tf =</span> F, </span>
+<span id="cb6-29"><a href="#cb6-29" tabindex="-1"></a>                          <span class="at">interactive =</span> T, <span class="at">logo =</span> T) </span>
+<span id="cb6-30"><a href="#cb6-30" tabindex="-1"></a></span>
+<span id="cb6-31"><a href="#cb6-31" tabindex="-1"></a><span class="co"># Carbon versus mass</span></span>
+<span id="cb6-32"><a href="#cb6-32" tabindex="-1"></a>  <span class="fu">uplot_cvm</span>(<span class="at">mfd =</span> mf_data_demo, <span class="at">z_var =</span> <span class="st">&quot;co_tot&quot;</span>, <span class="at">interactive =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
 </div>
 <div id="re-calibration-of-peaklists" class="section level2">
 <h2>3. Re-calibration of peaklists</h2>
@@ -483,34 +514,41 @@ that pass all three tests are used for recalibration. The recalibration
 is based on a linear model. The function output is a list object that
 contains a summary on calibrants and figures that compare the
 calibration status before and after recalibration. For example:</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>output_recal <span class="ot">&lt;-</span> <span class="fu">calc_recalibrate_ms</span>(<span class="at">pl =</span> peaklist_demo[file <span class="sc">!=</span></span>
-<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>    <span class="st">&quot;Blank&quot;</span>], <span class="at">calibr_list =</span> <span class="st">&quot;marine_dom&quot;</span>, <span class="at">pol =</span> <span class="st">&quot;neg&quot;</span>, <span class="at">min_no_calibrants =</span> <span class="dv">3</span>,</span>
-<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>    <span class="at">ma_dev =</span> <span class="dv">1</span>, <span class="at">formula_library =</span> lib_demo)</span>
-<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a></span>
-<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="fu">summary</span>(output_recal)</span>
-<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>output_recal<span class="sc">$</span>cal_stats  <span class="co"># summary statistics for each file_id in peaklist</span></span>
-<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a></span>
-<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="co"># Result plots</span></span>
-<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a>output_recal<span class="sc">$</span>fig_box_before</span>
-<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a>output_recal<span class="sc">$</span>fig_box_after</span>
-<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a>output_recal<span class="sc">$</span>fig_hist_before</span>
-<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a>output_recal<span class="sc">$</span>fig_hist_after</span>
-<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a></span>
-<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a><span class="co"># The re-calibrated peaklist is available via</span></span>
-<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a>output_recal<span class="sc">$</span>pl</span>
-<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a></span>
-<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a><span class="co"># It can directly be used to start a new formula assignment</span></span>
-<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a><span class="co"># process (see above):</span></span>
-<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a>mfd_recal <span class="ot">&lt;-</span> ume<span class="sc">::</span><span class="fu">ume_assign_formulas</span>(<span class="at">pl =</span> output_recal<span class="sc">$</span>pl, <span class="at">formula_library =</span> ume<span class="sc">::</span>lib_demo,</span>
-<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a>    <span class="at">pol =</span> <span class="st">&quot;neg&quot;</span>, <span class="at">ma_dev =</span> <span class="dv">1</span>)</span>
-<span id="cb7-21"><a href="#cb7-21" tabindex="-1"></a></span>
-<span id="cb7-22"><a href="#cb7-22" tabindex="-1"></a><span class="co"># Automated mass accuracy sub-setting can be obtained using</span></span>
-<span id="cb7-23"><a href="#cb7-23" tabindex="-1"></a><span class="co"># the column &#39;ppm_filt&#39;.  It is based on the quantiles</span></span>
-<span id="cb7-24"><a href="#cb7-24" tabindex="-1"></a><span class="co"># 97.5% and 2.5% of all CHO formulas assigned.</span></span>
-<span id="cb7-25"><a href="#cb7-25" tabindex="-1"></a></span>
-<span id="cb7-26"><a href="#cb7-26" tabindex="-1"></a>mfd_recal <span class="ot">&lt;-</span> mfd_recal[<span class="fu">abs</span>(ppm) <span class="sc">&lt;=</span> ppm_filt]</span>
-<span id="cb7-27"><a href="#cb7-27" tabindex="-1"></a></span>
-<span id="cb7-28"><a href="#cb7-28" tabindex="-1"></a><span class="fu">uplot_freq_ma</span>(mfd_recal)</span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>output_recal <span class="ot">&lt;-</span> <span class="fu">calc_recalibrate_ms</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>  <span class="at">pl =</span> peaklist_demo[file <span class="sc">!=</span> <span class="st">&quot;Blank&quot;</span>],</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>  <span class="at">calibr_list =</span> <span class="st">&quot;marine_dom&quot;</span>,</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>  <span class="at">pol =</span> <span class="st">&quot;neg&quot;</span>,</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>  <span class="at">min_no_calibrants =</span> <span class="dv">3</span>,</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>  <span class="at">ma_dev =</span> <span class="dv">1</span>,</span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>  <span class="at">formula_library =</span> lib_demo</span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a>)</span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a></span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a><span class="fu">summary</span>(output_recal)</span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a>output_recal<span class="sc">$</span>cal_stats <span class="co"># summary statistics for each file_id in peaklist</span></span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a></span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a><span class="co"># Result plots  </span></span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a>  output_recal<span class="sc">$</span>fig_box_before</span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a>  output_recal<span class="sc">$</span>fig_box_after</span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a>  output_recal<span class="sc">$</span>fig_hist_before</span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a>  output_recal<span class="sc">$</span>fig_hist_after</span>
+<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a>  </span>
+<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a><span class="co"># The re-calibrated peaklist is available via</span></span>
+<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a>  output_recal<span class="sc">$</span>pl</span>
+<span id="cb7-21"><a href="#cb7-21" tabindex="-1"></a>  </span>
+<span id="cb7-22"><a href="#cb7-22" tabindex="-1"></a><span class="co"># It can directly be used to start a new formula assignment process (see above):</span></span>
+<span id="cb7-23"><a href="#cb7-23" tabindex="-1"></a>  mfd_recal <span class="ot">&lt;-</span> ume<span class="sc">::</span><span class="fu">ume_assign_formulas</span>(</span>
+<span id="cb7-24"><a href="#cb7-24" tabindex="-1"></a>    <span class="at">pl =</span> output_recal<span class="sc">$</span>pl,</span>
+<span id="cb7-25"><a href="#cb7-25" tabindex="-1"></a>    <span class="at">formula_library =</span> ume<span class="sc">::</span>lib_demo,</span>
+<span id="cb7-26"><a href="#cb7-26" tabindex="-1"></a>    <span class="at">pol =</span> <span class="st">&quot;neg&quot;</span>,</span>
+<span id="cb7-27"><a href="#cb7-27" tabindex="-1"></a>    <span class="at">ma_dev =</span> <span class="dv">1</span></span>
+<span id="cb7-28"><a href="#cb7-28" tabindex="-1"></a>  )</span>
+<span id="cb7-29"><a href="#cb7-29" tabindex="-1"></a>  </span>
+<span id="cb7-30"><a href="#cb7-30" tabindex="-1"></a><span class="co"># Automated mass accuracy sub-setting can be obtained using the column &quot;ppm_filt&quot;.</span></span>
+<span id="cb7-31"><a href="#cb7-31" tabindex="-1"></a><span class="co"># It is based on the quantiles 97.5% and 2.5% of all CHO formulas assigned.</span></span>
+<span id="cb7-32"><a href="#cb7-32" tabindex="-1"></a>  </span>
+<span id="cb7-33"><a href="#cb7-33" tabindex="-1"></a>  mfd_recal <span class="ot">&lt;-</span> mfd_recal[<span class="fu">abs</span>(ppm) <span class="sc">&lt;=</span> ppm_filt]</span>
+<span id="cb7-34"><a href="#cb7-34" tabindex="-1"></a>  </span>
+<span id="cb7-35"><a href="#cb7-35" tabindex="-1"></a>  <span class="fu">uplot_freq_ma</span>(mfd_recal)</span></code></pre></div>
 </div>
 <div id="ume-core-data-objects" class="section level2">
 <h2>4. UME core data objects</h2>
@@ -603,12 +641,10 @@ of the peaklist table will add a unique identifier for each row (=
 <h3>Isotopic masses</h3>
 <p>All calculated molecular masses in <code>ume</code> are based on the
 <a href="https://www.nist.gov/pml/atomic-weights-and-isotopic-compositions-relative-atomic-masses">NIST
-data</a> and available as a data ressource in the package
-(masses.rda).</p>
+data</a> and available as a data resource in the package
+(ume::masses).</p>
 <p>Isotope information of all elements:</p>
-<p><code>ume::masses[]</code></p>
-<p>Column names are explained here:</p>
-<p><code>?ume::masses</code></p>
+<p><code>ume::masses</code></p>
 <table>
 <caption>Table continues below</caption>
 <colgroup>
@@ -682,6 +718,8 @@ data</a> and available as a data ressource in the package
 </tr>
 </tbody>
 </table>
+<p>Column names are explained here:</p>
+<p><code>?ume::masses</code></p>
 </div>
 <div id="formula_library" class="section level3">
 <h3>Molecular formula library</h3>
@@ -699,8 +737,6 @@ formula</li>
 </ul>
 <p>Demo formula library:</p>
 <p><code>ume::lib_demo</code></p>
-<p>Column names are explained here:</p>
-<p><code>?ume::lib_demo</code></p>
 <table style="width:100%;">
 <colgroup>
 <col width="11%" />
@@ -777,6 +813,8 @@ formula</li>
 </tr>
 </tbody>
 </table>
+<p>Column names are explained here:</p>
+<p><code>?ume::lib_demo</code></p>
 <div id="using-external-ume-formula-libraries" class="section level4">
 <h4>Using External UME Formula Libraries</h4>
 <p>The UME package provides high-resolution molecular formula libraries
@@ -808,8 +846,7 @@ fundamentally depends on the content of the formula library. Predefined
 libraries are available on the original <a href="https://gitlab.com/BorisKoch/ultramassexplorer/-/tree/master/lib">UME
 gitlab repository</a>.</p>
 <p>Custom libraries can also be constructed:</p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>ume_custom_library <span class="ot">&lt;-</span> <span class="fu">create_ume_formula_library</span>(<span class="at">max_mass =</span> <span class="dv">50</span>,</span>
-<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>    <span class="at">max_formula =</span> <span class="st">&quot;C5H12O10&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>  ume_custom_library <span class="ot">&lt;-</span> <span class="fu">create_ume_formula_library</span>(<span class="at">max_mass =</span> <span class="dv">50</span>, <span class="at">max_formula =</span> <span class="st">&quot;C5H12O10&quot;</span>)</span></code></pre></div>
 </div>
 </div>
 <div id="molecular-formula-data" class="section level3">
@@ -825,37 +862,90 @@ parameters results in a molecular formula data object
 </div>
 <div id="what-else-can-you-do-with-ume" class="section level2">
 <h2>5. What else can you do with <code>ume</code>?</h2>
-<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="co"># Calculate double bond equivalent for a molecular formula</span></span>
-<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="fu">calc_dbe</span>(<span class="st">&quot;C2H4&quot;</span>)</span></code></pre></div>
-<pre><code>## [1] 1</code></pre>
-<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="co"># Nominal mass</span></span>
-<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a><span class="fu">calc_nm</span>(<span class="fu">c</span>(<span class="st">&quot;C2[13C]H4&quot;</span>, <span class="st">&quot;C2H4&quot;</span>))</span></code></pre></div>
-<pre><code>## [1] 28 41</code></pre>
-<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="co"># Exact mass</span></span>
-<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a><span class="fu">calc_exact_mass</span>(<span class="st">&quot;C2[13C]H4&quot;</span>)</span></code></pre></div>
-<pre><code>## [1] 41.03465</code></pre>
-<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="co"># Neutral mass for (de-) protonated ions</span></span>
-<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a><span class="fu">calc_neutral_mass</span>(<span class="fl">123.1241</span>, <span class="at">pol =</span> <span class="st">&quot;neg&quot;</span>)</span></code></pre></div>
-<pre><code>## [1] 124.1314</code></pre>
-<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a><span class="co"># Formula to table</span></span>
-<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a>dt <span class="ot">&lt;-</span> <span class="fu">convert_molecular_formula_to_data_table</span>(<span class="st">&quot;C2[13C]H4&quot;</span>)</span>
-<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a>dt</span></code></pre></div>
-<pre><code>## Key: &lt;mf_iso&gt;
-##     vkey     mf    mf_iso     mass    nm   12C   13C    1H
-##    &lt;int&gt; &lt;char&gt;    &lt;char&gt;    &lt;num&gt; &lt;num&gt; &lt;int&gt; &lt;int&gt; &lt;int&gt;
-## 1:     1   C3H4 C2[13C]H4 41.03465    41     2     1     4</code></pre>
-<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a><span class="co"># Table to formula</span></span>
-<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a><span class="fu">convert_data_table_to_molecular_formulas</span>(dt[, .(<span class="st">`</span><span class="at">12C</span><span class="st">`</span>, <span class="st">`</span><span class="at">13C</span><span class="st">`</span>,</span>
-<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a>    <span class="st">`</span><span class="at">1H</span><span class="st">`</span>)])</span></code></pre></div>
-<pre><code>##     vkey     mf   12C   13C    1H
-##    &lt;int&gt; &lt;char&gt; &lt;int&gt; &lt;int&gt; &lt;int&gt;
-## 1:     1   C3H4     2     1     4</code></pre>
+<div id="calculate-standard-parameters" class="section level3">
+<h3>Calculate standard parameters</h3>
+<p>Standard parameters can be calculated for a standard molecular
+formula data (mfd) table or for a molecular formula character
+vector.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="co"># Calculate double bond equivalent (DBE) for a molecular formula</span></span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="co"># Uses isotope masses and element valences defined in ume::masses</span></span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="co"># Calculation based on a molecular formula character vector</span></span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="fu">calc_dbe</span>(<span class="st">&quot;C2H4&quot;</span>)</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a></span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a><span class="co"># Based on a UME standard table:</span></span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a><span class="fu">data</span>(<span class="st">&quot;mf_data_demo&quot;</span>)</span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a>mf_data_demo[, dbe_new<span class="sc">:=</span> <span class="fu">calc_dbe</span>(mf_data_demo)]</span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a></span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a><span class="co"># Nominal mass</span></span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a><span class="fu">calc_nm</span>(<span class="at">mfd =</span> <span class="fu">c</span>(<span class="st">&quot;C2[13C]H4&quot;</span>, <span class="st">&quot;C2H4&quot;</span>, <span class="st">&quot;C2H5OH&quot;</span>, <span class="st">&quot;C2H5OH&quot;</span>))</span>
+<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a></span>
+<span id="cb10-13"><a href="#cb10-13" tabindex="-1"></a><span class="co"># Exact mass</span></span>
+<span id="cb10-14"><a href="#cb10-14" tabindex="-1"></a><span class="fu">calc_exact_mass</span>(<span class="at">mfd =</span> <span class="st">&quot;C2[13C]H4&quot;</span>)</span>
+<span id="cb10-15"><a href="#cb10-15" tabindex="-1"></a></span>
+<span id="cb10-16"><a href="#cb10-16" tabindex="-1"></a><span class="co"># Neutral mass for (de-) protonated ions</span></span>
+<span id="cb10-17"><a href="#cb10-17" tabindex="-1"></a><span class="fu">calc_neutral_mass</span>(<span class="fl">123.1241</span>, <span class="at">pol =</span> <span class="st">&quot;neg&quot;</span>)</span>
+<span id="cb10-18"><a href="#cb10-18" tabindex="-1"></a></span>
+<span id="cb10-19"><a href="#cb10-19" tabindex="-1"></a><span class="co"># Calculate mass accuracy</span></span>
+<span id="cb10-20"><a href="#cb10-20" tabindex="-1"></a><span class="fu">calc_ma</span>(<span class="at">m =</span> <span class="fl">228.0269</span>, <span class="at">m_cal =</span> <span class="fl">228.0270026</span>)</span>
+<span id="cb10-21"><a href="#cb10-21" tabindex="-1"></a><span class="fu">calc_ma</span>(<span class="at">m =</span> <span class="fl">228.0269</span>, <span class="at">m_cal =</span> <span class="fu">calc_exact_mass</span>(<span class="st">&quot;C9H8O7&quot;</span>))</span>
+<span id="cb10-22"><a href="#cb10-22" tabindex="-1"></a></span>
+<span id="cb10-23"><a href="#cb10-23" tabindex="-1"></a><span class="co"># Extract the molecular formula from an InChI code:</span></span>
+<span id="cb10-24"><a href="#cb10-24" tabindex="-1"></a><span class="fu">inchi_to_mf</span>(<span class="st">&quot;InChI=1S/C2H6O/c1-2-3/h3H,2H2,1H3&quot;</span>)</span></code></pre></div>
+</div>
+<div id="converting-molecular-formulas-to-a-table-and-vice-versa." class="section level3">
+<h3>Converting molecular formulas to a table and vice versa.</h3>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="co"># Formula to table</span></span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="fu">convert_molecular_formula_to_data_table</span>(<span class="at">mf =</span> <span class="fu">c</span>(<span class="st">&quot;C2[13C]H4&quot;</span>, <span class="st">&quot;C2H5OH&quot;</span>, <span class="st">&quot;C2H6O&quot;</span>))</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a></span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="co"># In some specific cases the lightest isotope may not be the most abundant isotope.</span></span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="co"># For these cases the function allows to choose between two interpretations of the </span></span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a><span class="co"># element symbol:</span></span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a><span class="fu">convert_molecular_formula_to_data_table</span>(<span class="st">&quot;FeC10H10&quot;</span>, <span class="at">isotope_default =</span> <span class="st">&quot;most_abundant&quot;</span>)</span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a><span class="fu">convert_molecular_formula_to_data_table</span>(<span class="st">&quot;FeC10H10&quot;</span>, <span class="at">isotope_default =</span> <span class="st">&quot;lightest&quot;</span>)</span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a></span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a><span class="co"># Table to formula</span></span>
+<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a>dt <span class="ot">&lt;-</span> <span class="fu">convert_molecular_formula_to_data_table</span>(<span class="at">mf =</span> <span class="fu">c</span>(<span class="st">&quot;C2[13C]H4&quot;</span>, <span class="st">&quot;C2H5OH&quot;</span>, <span class="st">&quot;C2H6O&quot;</span>))</span>
+<span id="cb11-12"><a href="#cb11-12" tabindex="-1"></a></span>
+<span id="cb11-13"><a href="#cb11-13" tabindex="-1"></a><span class="fu">convert_data_table_to_molecular_formulas</span>(<span class="at">mfd =</span> dt, <span class="at">isotope_formulas =</span> T)</span></code></pre></div>
+</div>
+<div id="isotopes" class="section level3">
+<h3>Isotopes</h3>
+<div id="create-isotope-formulas-for-a-parent-formula" class="section level4">
+<h4>Create isotope formulas for a parent formula</h4>
+<p>For a given parent formula, the main daughter isotopes are added.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">create_isotope_expanded_table</span>(<span class="st">&quot;C2H6O&quot;</span>, <span class="at">elements =</span> <span class="fu">c</span>(<span class="st">&quot;C&quot;</span>, <span class="st">&quot;O&quot;</span>))</span></code></pre></div>
+<pre><code>##    isotope_group_id iso_role iso_element iso_from iso_to  vkey     mf
+##               &lt;int&gt;   &lt;char&gt;      &lt;char&gt;   &lt;char&gt; &lt;char&gt; &lt;int&gt; &lt;char&gt;
+## 1:                1   parent        &lt;NA&gt;     &lt;NA&gt;   &lt;NA&gt;     1  C2H6O
+## 2:                1 daughter           C      12C    13C     1  C2H6O
+## 3:                1 daughter           O      16O    18O     1  C2H6O
+##                  mf_iso    nm     mass   12C    1H   16O   13C   18O
+##                  &lt;char&gt; &lt;num&gt;    &lt;num&gt; &lt;int&gt; &lt;int&gt; &lt;int&gt; &lt;int&gt; &lt;int&gt;
+## 1:     [12C2][1H6][16O]    46 46.04186     2     6     1     0     0
+## 2: [12C][13C][1H6][16O]    47 47.04522     1     6     1     1     0
+## 3:     [12C2][1H6][18O]    48 48.04611     2     6     0     0     1</code></pre>
+</div>
+<div id="create-isotope-pattern-for-a-molecular-formula" class="section level4">
+<h4>Create isotope pattern for a molecular formula</h4>
+<p>Isotope calculator to determine the isotopic pattern for any given
+formula.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="fu">calc_isotope_pattern</span>(<span class="st">&quot;C2H6O&quot;</span>, <span class="at">rel_threshold =</span> <span class="fl">0.01</span>)</span></code></pre></div>
+<pre><code>##    mf_old     mf               mf_iso isotope_peak     mass nominal_mass
+##    &lt;char&gt; &lt;char&gt;               &lt;char&gt;        &lt;int&gt;    &lt;num&gt;        &lt;num&gt;
+## 1:  C2H6O  C2H6O     [12C2][1H6][16O]            1 46.04186           46
+## 2:  C2H6O  C2H6O [12C][13C][1H6][16O]            2 47.04522           47
+##          prob relative_abundance
+##         &lt;num&gt;              &lt;num&gt;
+## 1: 0.97566274         1.00000000
+## 2: 0.02110501         0.02163146</code></pre>
+</div>
+</div>
 </div>
 <div id="package-content-and-documentation" class="section level2">
 <h2>6. Package content and documentation</h2>
 <div id="which-version-is-installed-and-loaded" class="section level3">
 <h3>Which version is installed and loaded?</h3>
-<p><code>packageVersion(&quot;ume&quot;)</code> 1.5.2</p>
+<p><code>packageVersion(&quot;ume&quot;)</code> 1.6.1</p>
 </div>
 <div id="what-is-new" class="section level3">
 <h3>What is new?</h3>
@@ -864,14 +954,17 @@ parameters results in a molecular formula data object
 </div>
 <div id="ume-installation" class="section level2">
 <h2>7. UME installation</h2>
-<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a><span class="co"># Local installation from tarball This in case that you</span></span>
-<span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a><span class="co"># have previously installed the UME package:</span></span>
-<span id="cb22-3"><a href="#cb22-3" tabindex="-1"></a><span class="fu">detach</span>(<span class="st">&quot;package:ume&quot;</span>, <span class="at">unload =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb22-4"><a href="#cb22-4" tabindex="-1"></a><span class="fu">.rs.restartR</span>()</span>
-<span id="cb22-5"><a href="#cb22-5" tabindex="-1"></a></span>
-<span id="cb22-6"><a href="#cb22-6" tabindex="-1"></a><span class="co"># Install from tarball (adjust your path accordingly)</span></span>
-<span id="cb22-7"><a href="#cb22-7" tabindex="-1"></a>utils<span class="sc">::</span><span class="fu">install.packages</span>(<span class="st">&quot;your_path_to/ume.tar.gz&quot;</span>, <span class="at">repos =</span> <span class="cn">NULL</span>,</span>
-<span id="cb22-8"><a href="#cb22-8" tabindex="-1"></a>    <span class="at">type =</span> <span class="st">&quot;source&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="co"># Local installation from tarball</span></span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a><span class="co"># This in case that you have previously installed the UME package:</span></span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a><span class="fu">detach</span>(<span class="st">&quot;package:ume&quot;</span>, <span class="at">unload =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a><span class="fu">.rs.restartR</span>()</span>
+<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a></span>
+<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a><span class="co"># Install from tarball (adjust your path accordingly)</span></span>
+<span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a>utils<span class="sc">::</span><span class="fu">install.packages</span>(</span>
+<span id="cb16-8"><a href="#cb16-8" tabindex="-1"></a>  <span class="st">&quot;your_path_to/ume.tar.gz&quot;</span>,</span>
+<span id="cb16-9"><a href="#cb16-9" tabindex="-1"></a>  <span class="at">repos =</span> <span class="cn">NULL</span>,</span>
+<span id="cb16-10"><a href="#cb16-10" tabindex="-1"></a>  <span class="at">type =</span> <span class="st">&quot;source&quot;</span></span>
+<span id="cb16-11"><a href="#cb16-11" tabindex="-1"></a>)</span></code></pre></div>
 </div>
 
 

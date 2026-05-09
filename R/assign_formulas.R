@@ -1,7 +1,7 @@
 #' @title Molecular Formula Assignment
 #' @description
 #' Assigns molecular formulas to molecular masses using a predefined library.
-#' Input of the peaklist (`pl`) is internally checked [as_peaklist()],
+#' Input of the peaklist (`pl`) is internally checked `as_peaklist()`,
 #' converted to neutral masses [calc_neutral_mass()], and assigned with
 #' molecular formulas based on the mass accuracy (`ma_dev`) provided [calc_ma_abs()].
 #' The input can be either:
@@ -10,7 +10,7 @@
 #'         and additional metadata
 #'         .
 #'   \item A numeric vector of m/z values or neutral masses without additional metadata
-#'         (internally checked and standardized by [as_peaklist()]).
+#'         (internally checked and standardized by `as_peaklist()`).
 #' }
 #'
 #' @param pl Either a peaklist (`data.table`) with at least columns `mz`, `i_magnitude`,
@@ -56,12 +56,16 @@
 #' @author Boris P. Koch
 #'
 #' @examples
-#' # Example using demo data
+#' # Example using demo data and demo peak list:
 #' assign_formulas(pl = peaklist_demo,
 #'                 formula_library = ume::lib_demo,
 #'                 pol = "neg",
 #'                 ma_dev = 0.2,
 #'                 verbose = FALSE)
+#'
+#'  # Example using a given mass and UME demo library:
+#'  mfd <- assign_formulas(pl = 254.0426527, formula_library = ume::lib_demo,
+#'  pol = "neutral", ma_dev = 0.5, verbose = TRUE)
 #' @export
 
 assign_formulas <- function(pl,

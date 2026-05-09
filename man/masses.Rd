@@ -33,6 +33,12 @@ based on data by NIST Physical Measurement Laboratory (https://www.nist.gov/pml)
 \examples{
 data(masses)
 }
+\references{
+Hill E.A. (1900). On a system of indexing chemical literature; adopted
+by the classification division of the U. S. patent office.
+\emph{Journal of the American Chemical Society}, \strong{22}, 478-494.
+\doi{10.1021/ja02046a005}
+}
 \seealso{
 Other ume data: 
 \code{\link{known_mf}},

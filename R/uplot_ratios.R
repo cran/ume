@@ -2,7 +2,7 @@
 #'
 #' @title Molecular Formula Ratio Plot (Sample vs Control)
 #' @name uplot_ratios
-#' @family plots
+#' @family uplots
 #'
 #' @description
 #' Computes the intensity ratio between a sample and a control group and visualizes
@@ -23,20 +23,19 @@
 #' @param palname Color palette for projection
 #' @param distrib Logical: include ratio distribution plot
 #' @param main Optional main title
-#' @param plotly Logical: convert output plots to plotly
 #'
 #' @return A list with:
 #'   - `ratio_table`
 #'   - `plot_ratio_vk`
 #'   - `plot_ratio_distr`
 #'
-#' @examples
-#' out <- uplot_ratios(
-#'   df = mf_data_demo,
-#'   grp = "file",
-#'   control = "Nsea_a",
-#'   sample  = "Fjord 01a"
-#' )
+# @examples
+# out <- uplot_ratios(
+#   df = mf_data_demo,
+#   grp = "file",
+#   control = "Nsea_a",
+#   sample  = "Fjord 01a"
+# )
 #'
 #' @import data.table
 #' @import ggplot2
@@ -55,7 +54,6 @@ uplot_ratios <- function(df,
                          palname = "ratios",
                          distrib = TRUE,
                          main = NA,
-                         plotly = FALSE,
                          ...) {
 
   ratio <- int_sample <- int_control <- idx <- NULL
@@ -154,7 +152,6 @@ uplot_ratios <- function(df,
     mfd   = dfm,
     z_var = "ratio",
     main  = main,
-    plotly = FALSE,
     ...
   )
 
@@ -174,14 +171,6 @@ uplot_ratios <- function(df,
       )
   }
 
-  #-----------------------------
-  # 7. Optional Plotly conversion
-  #-----------------------------
-  if (plotly) {
-    plot_ratio_vk    <- plotly::ggplotly(plot_ratio_vk)
-    if (!is.null(plot_ratio_distr))
-      plot_ratio_distr <- plotly::ggplotly(plot_ratio_distr)
-  }
 
   #-----------------------------
   # 8. Return results

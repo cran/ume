@@ -1,42 +1,60 @@
 #' @title Convert Data Table with Element Counts to Molecular Formulas
 #'
 #' @description
-#' Creates a character vector of molecular formulas and adds it as a column to the input `data.table`.
-#' The molecular formula string follows the **Hill system order** for element arrangement.
-#' If keep_element_sums == TRUE, a data.table is returned that also provides
-#' the sum of atoms of each element in the molecular formula.
+#' Creates standardized molecular formula strings from isotope or element count
+#' columns and adds them to the input `data.table`.
 #'
 #' @details
-#' This function extracts element or isotope counts from a table with columns for each element of a molecular formula,
-#' including those with isotopic notation.
-#' It ensures that only valid elements are included based on a reference table (`masses`).
+#' The function extracts element or isotope counts from a table with one column
+#' per isotope or element. Valid isotope columns are detected using
+#' [get_isotope_info()] and the reference table `ume::masses`.
 #'
-#' The function internally uses the `ume::masses` table that contains element and isotopic symbols.
+#' The standard molecular formula `mf` is created by summing isotopes belonging
+#' to the same element and arranging elements according to Hill order.
+#'
+#' If `isotope_formulas = TRUE`, an additional `mf_iso` column is created that
+#' keeps isotope-specific information, for example `[12C5][13C][1H12][16O6]`.
+#'
+#' The function preserves the original row order and keeps duplicate rows.
 #'
 #' @inheritParams main_docu
-#' @param isotope_formulas Logical. If `TRUE` the output table will have an additional
-#' molecular formula string that includes isotope information (e.g. "[12C5][13C1][1H12][16O6]")
-#' @param keep_element_sums description. If `TRUE` the output table will have
-#' additional columns containing the total count of atoms of an element (e.g. `S_tot`).
-#' @return The original table `mfd` as data.table having additional columns:
+#' @param isotope_formulas Logical. If `TRUE`, an additional isotope-specific
+#'   molecular formula string `mf_iso` is created.
+#' @param keep_element_sums Logical. If `TRUE`, additional columns with total
+#'   atom counts per element are returned, for example `C_tot`.
+#' @param verbose Logical. If `TRUE`, progress messages are printed.
+#' @param ... Additional arguments passed to [get_isotope_info()].
+#'
+#' @return
+#' The original table `mfd` as a `data.table` with additional columns:
 #' \describe{
-#'   \item{mf}{Standardized molecular formula following the Hill order.}
-#'   \item{mf_iso}{If `isotope_formulas = TRUE`:
-#'   Standardized molecular formula considering all isotopes of an element.}
-#'   \item{C_tot}{If `keep_element_sums = TRUE`:
-#'   The total count of all atoms that are carbon isotopes (similar for all other elements.}
+#'   \item{mf}{Standardized molecular formula following Hill order.}
+#'   \item{mf_iso}{If `isotope_formulas = TRUE`, isotope-specific molecular
+#'   formula.}
+#'   \item{C_tot}{If `keep_element_sums = TRUE`, total count of all carbon
+#'   isotopes. Equivalent `*_tot` columns are created for other elements.}
 #' }
 #'
 #' @section Notes:
-#' - The function correctly handles isotopic notations such as `[13C]` and `[18O2]`.
-#' - The output follows the **Hill order**, meaning **C, H first**, followed by other elements in alphabetical order.
-#' - Single-element counts (e.g., `C1H4` → `CH4`) are formatted without explicit `1`.
+#' - Isotopic columns such as `13C` are formatted as `[13C]` in `mf_iso`.
+#' - The output follows Hill order: `C`, `H`, then all other elements
+#'   alphabetically.
+#' - Single-element counts, e.g. `C1H4`, are formatted without explicit `1`.
 #'
-#' @import data.table
+#' @references
+#' Hill E.A. (1900). On a system of indexing chemical literature; adopted
+#' by the classification division of the U. S. patent office.
+#' *Journal of the American Chemical Society*, **22**, 478-494.
+#' \doi{10.1021/ja02046a005}
+#'
 #' @examples
-#' convert_data_table_to_molecular_formulas(mf_data_demo[, .(`12C`, `1H`, `14N`, `16O`, `31P`, `32S`)])
+#' convert_data_table_to_molecular_formulas(
+#'   mf_data_demo[, .(`12C`, `1H`, `14N`, `16O`, `31P`, `32S`)]
+#' )
+#'
 #' @family molecular formula functions
 #' @keywords chemistry molecular-formula
+#' @import data.table
 #' @export
 
 convert_data_table_to_molecular_formulas <- function(mfd,
@@ -46,81 +64,215 @@ convert_data_table_to_molecular_formulas <- function(mfd,
                                                      ...) {
 
   keep_cols <- new_name <- orig_name <- mf_iso <- NULL
+  .ume_row_id <- label <- count <- hill_order <- symbol <- NULL
+  count_element <- mf <- NULL
 
-# Create a key for each line in mfd if not already existing
-  if(!"vkey" %in% names(mfd)){
-    mfd[, vkey:=.I]
+  # --- input handling -------------------------------------------------------
+  if (!data.table::is.data.table(mfd)) {
+    mfd <- data.table::as.data.table(mfd)
+  } else {
+    mfd <- data.table::copy(mfd)
   }
 
-# Verify which columns have element or isotope information
+  # preserve original row order and duplicates
+  mfd[, .ume_row_id := .I]
+
+  # --- save existing output columns ----------------------------------------
+  cols_to_rename <- character()
+
+  if ("mf" %in% names(mfd)) {
+    cols_to_rename <- c(cols_to_rename, "mf")
+  }
+
+  if (isTRUE(isotope_formulas) && "mf_iso" %in% names(mfd)) {
+    cols_to_rename <- c(cols_to_rename, "mf_iso")
+  }
+
+  if (isTRUE(keep_element_sums)) {
+    tot_cols <- grep("_tot$", names(mfd), value = TRUE)
+    cols_to_rename <- c(cols_to_rename, tot_cols)
+  }
+
+  cols_to_rename <- unique(cols_to_rename)
+
+  if (length(cols_to_rename) > 0L) {
+    data.table::setnames(
+      mfd,
+      old = cols_to_rename,
+      new = paste0(cols_to_rename, "_old")
+    )
+  }
+
+  # --- verify isotope columns ----------------------------------------------
   iso_cols <- get_isotope_info(mfd, ...)
 
-# Rename isotope columns in mfd to match official nomenclature
-  setnames(mfd, iso_cols$orig_name, iso_cols$label, skip_absent = TRUE)
-
-# Make sure all isotope columns are integer type
-  mfd[, (iso_cols$label) := lapply(.SD, as.integer), .SDcols = iso_cols$label]
-
-# Step 1: Reshape the data table by stacking the elements and their counts
-  dt_long <- data.table::melt(mfd, measure.vars = iso_cols$label, variable.name = "label",
-                              value.name = "count", id.vars = "vkey", variable.factor = F)
-
-# Filter out rows with zero counts
-  dt_long <- dt_long[count > 0]
-
-# Join isotope information
-  dt_long <- iso_cols[, .(hill_order, label, symbol)][dt_long, on = "label"] # add hill_order
-
-# Order for each formula and the hill order
-  setkeyv(dt_long, c("vkey", "hill_order")) # order data.table
-
-# Build formula strings for the standard molecular formula
-  df_mf <-
-    dt_long[, .(count_element = sum(count)), by = .(vkey, symbol)]  # sum up isotopes of the same element
-  df_mf[count_element == 1, mf := symbol] # substring if element is n=1
-
-  if(keep_element_sums){
-  df_mf_sums <- dcast(df_mf, vkey ~ symbol, value.var = "count_element", fill = 0)
-  setnames(df_mf_sums, names(df_mf_sums)[-1], paste0(names(df_mf_sums)[-1], "_tot"))
+  if (nrow(iso_cols) == 0L) {
+    stop(
+      "No valid isotope or element count columns were detected in 'mfd'.",
+      call. = FALSE
+    )
   }
 
-  df_mf[count_element > 1, mf := paste0(symbol, count_element)] # substring if element is n>1
+  # Rename isotope columns in mfd to official labels
+  data.table::setnames(
+    mfd,
+    iso_cols$orig_name,
+    iso_cols$label,
+    skip_absent = TRUE
+  )
 
-# remove unnecessary columns
-  df_mf[, c("symbol", "count_element"):=NULL]
+  # Make sure all isotope columns are integer type
+  mfd[
+    ,
+    (iso_cols$label) := lapply(.SD, as.integer),
+    .SDcols = iso_cols$label
+  ]
 
-# This concatenates the sub-strings and takes most of the time!!
-  if(verbose) message("Creating molecular formula string...")
-  df_mf <- df_mf[, lapply(.SD, paste0, collapse = ""), by = .(vkey)]
+  # --- reshape to long format ----------------------------------------------
+  dt_long <- data.table::melt(
+    mfd,
+    measure.vars = iso_cols$label,
+    variable.name = "label",
+    value.name = "count",
+    id.vars = ".ume_row_id",
+    variable.factor = FALSE
+  )
 
-# Build formula strings that include all isotopes
-  if(isotope_formulas == T){
-    df_mf_iso <-
-      dt_long[, .(count_element = sum(count)), by = .(vkey, label)]  # sum up isotopes of the same element
-    df_mf_iso[count_element == 1, mf_iso := paste0("[", label, "]")] # substring if element is n=1
-    df_mf_iso[count_element > 1, mf_iso := paste0("[", label, count_element, "]")] # substring if element is n>1
+  dt_long <- dt_long[!is.na(count) & count > 0L]
 
-  # remove unnecessary columns
-    #keep_cols <- names(df_mf_iso)[names(df_mf_iso) %in% c("vkey", "mf", "mf_iso")]
-    df_mf_iso[, c("label", "count_element") := NULL]
+  # Join isotope metadata
+  dt_long <- iso_cols[
+    ,
+    .(hill_order, label, symbol)
+  ][
+    dt_long,
+    on = "label"
+  ]
 
-    if(verbose) message("Creating molecular formula string with isotope information...")
-    #setkey(df_mf, vkey)
-    df_mf_iso <- df_mf_iso[, lapply(.SD, paste0, collapse = ""), by = .(vkey)]
+  data.table::setorder(
+    dt_long,
+    .ume_row_id,
+    hill_order,
+    symbol,
+    label
+  )
 
-    # Join df_mf and df_mf_iso
-    df_mf <- df_mf_iso[df_mf, on = "vkey"]
+  # --- build standard molecular formula ------------------------------------
+  df_mf <- dt_long[
+    ,
+    .(
+      count_element = sum(count),
+      hill_order = min(hill_order)
+    ),
+    by = .(.ume_row_id, symbol)
+  ]
+
+  data.table::setorder(
+    df_mf,
+    .ume_row_id,
+    hill_order,
+    symbol
+  )
+
+  df_mf[
+    count_element == 1L,
+    mf := symbol
+  ]
+
+  df_mf[
+    count_element > 1L,
+    mf := paste0(symbol, count_element)
+  ]
+
+  if (isTRUE(keep_element_sums)) {
+    df_mf_sums <- data.table::dcast(
+      df_mf,
+      .ume_row_id ~ symbol,
+      value.var = "count_element",
+      fill = 0
+    )
+
+    data.table::setnames(
+      df_mf_sums,
+      names(df_mf_sums)[-1],
+      paste0(names(df_mf_sums)[-1], "_tot")
+    )
   }
 
-# Join results with original data.table df
-  mfd <-
-    df_mf[mfd, on = c("vkey")] # join the mf strings with original datatable
-
-  if(keep_element_sums){
-    df_mf_sums[mfd, on = "vkey"]
+  if (isTRUE(verbose)) {
+    message("Creating molecular formula string...")
   }
 
-  if(verbose) message("Molecular formula strings created.")
+  df_mf <- df_mf[
+    ,
+    .(mf = paste0(mf, collapse = "")),
+    by = .(.ume_row_id)
+  ]
 
-  return(mfd)
+  # --- build isotope-specific molecular formula ----------------------------
+  if (isTRUE(isotope_formulas)) {
+
+    df_mf_iso <- dt_long[
+      ,
+      .(
+        count_element = sum(count),
+        hill_order = min(hill_order)
+      ),
+      by = .(.ume_row_id, label)
+    ]
+
+    df_mf_iso <- iso_cols[
+      ,
+      .(label, symbol, hill_order)
+    ][
+      df_mf_iso,
+      on = "label"
+    ]
+
+    data.table::setorder(
+      df_mf_iso,
+      .ume_row_id,
+      hill_order,
+      symbol,
+      label
+    )
+
+    df_mf_iso[
+      count_element == 1L,
+      mf_iso := paste0("[", label, "]")
+    ]
+
+    df_mf_iso[
+      count_element > 1L,
+      mf_iso := paste0("[", label, count_element, "]")
+    ]
+
+    if (isTRUE(verbose)) {
+      message("Creating molecular formula string with isotope information...")
+    }
+
+    df_mf_iso <- df_mf_iso[
+      ,
+      .(mf_iso = paste0(mf_iso, collapse = "")),
+      by = .(.ume_row_id)
+    ]
+
+    df_mf <- df_mf_iso[df_mf, on = ".ume_row_id"]
+  }
+
+  # --- join results back to original table ---------------------------------
+  mfd <- df_mf[mfd, on = ".ume_row_id"]
+
+  if (isTRUE(keep_element_sums)) {
+    mfd <- df_mf_sums[mfd, on = ".ume_row_id"]
+  }
+
+  data.table::setorder(mfd, .ume_row_id)
+  mfd[, .ume_row_id := NULL]
+
+  if (isTRUE(verbose)) {
+    message("Molecular formula strings created.")
+  }
+
+  mfd[]
 }

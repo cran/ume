@@ -26,10 +26,34 @@ where each entry represents the calculated DBE for the corresponding molecular f
 The result vector is named 'dbe'.
 }
 \description{
-Calculates the Double Bond Equivalent (DBE) for a given neutral molecular formula.
-DBE is a measure of unsaturation, representing the total number of rings and pi bonds
-in a molecule. This function uses the \code{masses} data table to determine valence information
+Calculates the Double Bond Equivalent (DBE) for a given
+neutral molecular formula.
+DBE is a measure of unsaturation, representing the total number of rings
+and pi bonds in a molecule.
+The function uses the \code{ume::masses} data table to determine valence information
 for each element in the input molecular formula.
+#'
+It can be calculated from the molecular formula using atomic valences:
+
+\deqn{
+\mathrm{DBE} = 1 + \frac{1}{2} \sum_i n_i (v_i - 2)
+}
+
+where:
+\itemize{
+\item \eqn{n_i}: number of atoms of element \eqn{i}
+\item \eqn{v_i}: valence of element \eqn{i} (e.g., C = 4, H = 1,
+N = 3, O = 2, S = 2/4/6 depending on bonding state)
+}
+
+This formula works for any set of elements as long as their valence
+is known. Be aware that some elements can have more than one valence
+at normal conditions (e.g. Sulfur can have valences of 2, 4 and 6).
+The function uses the valence that is represented in \code{ume:masses$valence}.
+
+For a reasonable neutral molecule DBE has an integer value >=0.
+A higher DBE indicates a more unsaturated structure;
+a lower DBE indicates a more saturated structure.
 }
 \details{
 This function computes DBE based on the molecular formula specified in \code{mfd}.
@@ -39,8 +63,8 @@ For each isotope in the formula, DBE is calculated as the sum of (valence - 2)
 multiplied by the count of that isotope, divided by 2, and then adding 1.
 Elements with a valence of 2 are excluded from the DBE calculation.
 
-The function will stop and print an error if any elements in \code{mfd} have missing valence information
-in \code{masses}.
+The function stops with an informative error if valence information is missing
+for any element or isotope present in \code{mfd}.
 }
 \examples{
 # Example with user-defined data

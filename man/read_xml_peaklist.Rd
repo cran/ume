@@ -36,10 +36,12 @@ A dialog window requests the path to the required directory (recursive = FALSE b
 }
 \seealso{
 Other internal functions: 
+\code{\link{build_isotope_map}()},
 \code{\link{create_custom_formula_library}()},
 \code{\link{extract_aquisition_params}()},
 \code{\link{extract_aquisition_params_from_folder}()},
-\code{\link{extract_metadata_from_ufz_files}()}
+\code{\link{search_mf_targets}()},
+\code{\link{validate_isotope_presence}()}
 }
 \concept{internal functions}
 \keyword{internal}

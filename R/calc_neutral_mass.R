@@ -22,6 +22,7 @@
 #' calc_neutral_mass(199.32, pol = "neg")
 #'
 #' @export
+
 calc_neutral_mass <- function(mz, pol = c("neg", "pos", "neutral"), ...) {
 
   # Input validation

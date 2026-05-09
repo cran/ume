@@ -23,14 +23,14 @@ test_that("convert_molecular_formula_to_data_table works correctly", {
   molecular_formulas_with_duplicates <- c("C10H23NO4", "C10H23NO4", "C6H12O6")
   expect_warning(
     convert_molecular_formula_to_data_table(molecular_formulas_with_duplicates),
-    "duplicates identified"
+    "Some formulas contain repeated element"
   )
 
   # Test for invalid element (should stop)
   invalid_formula <- c("C10H23NO4Zz")  # Assuming 'Zz' is not a valid element
   expect_error(
     convert_molecular_formula_to_data_table(invalid_formula),
-    "Some formulas contain invalid element/isotope symbols"
+    "Some formulas could not be parsed"
   )
 
   # Test isotopic notation handling
@@ -66,3 +66,84 @@ test_that("convert_molecular_formula_to_data_table handles NA or empty strings",
   expect_error(convert_molecular_formula_to_data_table(c(NA, "")), "'mf' must be provided.")
 })
 
+test_that("unspecified elements use most abundant isotope by default", {
+  res <- convert_molecular_formula_to_data_table("Mo")
+
+  expect_true("98Mo" %in% names(res))
+  expect_equal(res[["98Mo"]], 1L)
+  expect_false("92Mo" %in% names(res))
+  expect_equal(res$nm, 98)
+  expect_equal(res$mass, masses[label == "98Mo", exact_mass])
+})
+
+test_that("unspecified elements can use lightest isotope", {
+  res <- convert_molecular_formula_to_data_table(
+    "Mo",
+    isotope_default = "lightest"
+  )
+
+  expect_true("92Mo" %in% names(res))
+  expect_equal(res[["92Mo"]], 1L)
+  expect_false("98Mo" %in% names(res))
+  expect_equal(res$nm, 92)
+  expect_equal(res$mass, masses[label == "92Mo", exact_mass])
+})
+
+test_that("explicit isotope notation overrides isotope_default", {
+  res1 <- convert_molecular_formula_to_data_table(
+    "[92Mo]",
+    isotope_default = "most_abundant"
+  )
+
+  res2 <- convert_molecular_formula_to_data_table(
+    "[92Mo]",
+    isotope_default = "lightest"
+  )
+
+  expect_true("92Mo" %in% names(res1))
+  expect_true("92Mo" %in% names(res2))
+  expect_equal(res1[["92Mo"]], 1L)
+  expect_equal(res2[["92Mo"]], 1L)
+  expect_equal(res1$mass, masses[label == "92Mo", exact_mass])
+  expect_equal(res2$mass, masses[label == "92Mo", exact_mass])
+})
+
+test_that("multi-letter element symbols without count are parsed correctly", {
+  res <- convert_molecular_formula_to_data_table("MgClMo")
+
+  expect_equal(res[["24Mg"]], 1L)
+  expect_equal(res[["35Cl"]], 1L)
+  expect_equal(res[["98Mo"]], 1L)
+  expect_equal(res$mf, "ClMgMo")
+})
+
+test_that("multi-letter element symbols with counts are parsed correctly", {
+  res <- convert_molecular_formula_to_data_table("Mg2Cl3Mo4")
+
+  expect_equal(res[["24Mg"]], 2L)
+  expect_equal(res[["35Cl"]], 3L)
+  expect_equal(res[["98Mo"]], 4L)
+  expect_equal(res$mf, "Cl3Mg2Mo4")
+})
+
+test_that("Some formulas contain", {
+  res <- convert_molecular_formula_to_data_table(
+    "Mg2Cl3H4C5[37Cl2][37Cl4]Mo",
+    isotope_default = "most_abundant"
+  )
+
+  expect_true("98Mo" %in% names(res))
+  expect_equal(res[["98Mo"]], 1L)
+  expect_equal(res[["37Cl"]], 6L)
+  expect_equal(res[["35Cl"]], 3L)
+  expect_equal(res[["24Mg"]], 2L)
+  expect_equal(res[["12C"]], 5L)
+  expect_equal(res[["1H"]], 4L)
+})
+
+test_that("invalid isotope_default is rejected", {
+  expect_error(
+    convert_molecular_formula_to_data_table("Mo", isotope_default = "heaviest"),
+    "'arg' should be one of"
+  )
+})

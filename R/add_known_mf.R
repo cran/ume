@@ -3,12 +3,22 @@
 #' @title Add metainformation derived from ume::known_mf
 #' @name add_known_mf
 #' @family Formula assignment
-#' @description Join molecular formula data and metadata about known formulas
-#' (e.g. annotate carboxylic-rich alicyclic molecules (CRAM)).
+#' @description Annotate molecular formulas categories using `ume::known_mf`.
+#' Join molecular formula data and metadata about known formulas
+#' (e.g. annotate carboxylic-rich alicyclic molecules; CRAM).
 #' The name of the molecular formula column will be set to "mf".
+#'
+#' This function works with:
+#' * a **vector** of molecular formulas: returns a 2-column `data.table(mf, categories)`
+#' * a **data.table** with a formula column: returns the table with an added `categories` column
+#'
 #' @inheritParams main_docu
-#' @param mf_col Name of the column in mfd that has the molecular formula information (default: "mf").
+#' @param mfd Either (1) a character vector of molecular formulas, or
+#'   (2) a data.frame / data.table containing such a column.
+#' @param mf_col Name of the molecular formula column if `mfd` is a table (default: "mf").
 #' Formulas have upper case element symbols and elements in the formula are ordered according to the Hill system.
+#' @param wide Logical. If TRUE, return one column per category (CRAM, surfactant, ...).
+#'   If FALSE (default), return only a single `categories` column.
 #' @keywords misc
 #' @import data.table
 #' @author Boris P. Koch
@@ -44,55 +54,60 @@
 #' @examples add_known_mf(mfd = mf_data_demo)
 #' @export
 
-add_known_mf <- function(mfd, mf_col = "mf", known_mf = ume::known_mf, ...) {
+add_known_mf <- function(
+    mfd,
+    mf_col = "mf",
+    known_mf = ume::known_mf,
+    wide = FALSE,
+    ...
+) {
 
   categories <- NULL
 
-  if(!mf_col %in% names(mfd)) stop("There is no column '", mf_col, "' in table 'mfd'")
+  # Case 1: character vector of MFs
+  if (is.character(mfd)) {
+    dt <- data.table::data.table(mf = mfd)
+  } else {
+    # Case 2: molecular formula table
+    if (!mf_col %in% names(mfd)) {
+      stop("Column '", mf_col, "' not found in input table.")
+    }
+    dt <- data.table::as.data.table(mfd)
+    data.table::setnames(dt, mf_col, "mf")
+  }
 
-  setnames(mfd, old = "mf_col", new = "mf", skip_absent = TRUE)
-
-  known_mf_tmp <-
-    known_mf[category %in% ume::tab_ume_labels[use_in_ume == 1, unique(label)], ]
-
-  unique_mfs <- unique(mfd$mf)
+  # ---- Identify relevant categories ----------------------------------------
   categ <- ume::tab_ume_labels[use_in_ume == 1, unique(label)]
-  known_mf_tmp <- known_mf[mf %in% unique_mfs & category %in% categ, .N, .(mf, category)]
+  unique_mfs <- unique(dt$mf)
 
-  tmp_categ <- known_mf_tmp[, .(categories = paste(category, collapse = ", ")), mf]
+  # Subset known formulas to reduce work
+  kmf <- known_mf[mf %in% unique_mfs & category %in% categ]
 
-# Restructure table containing known molecular formulas
-  known_mf_tmp <-
-    data.table::dcast(
-      known_mf[mf %in% unique_mfs & category %in% categ],
+  # ---- Create "categories" column (comma separated) -------------------------
+
+  category_map <- kmf[, .(categories = paste(unique(category), collapse = ", ")), by = mf]
+
+  # Merge into dt
+  dt <- category_map[dt, on = "mf"]
+
+  # ---- Optional: wide format (CRAM, surfactant, etc.) -----------------------
+
+  if (wide) {
+    kmf_wide <- data.table::dcast(
+      kmf,
       mf ~ category,
       fun.aggregate = length,
       fill = 0,
       value.var = "mf_kf_id"
     )
+    dt <- kmf_wide[dt, on = "mf"]
+  }
 
-# Check if columns for known formulas are already existing in mfd.
-# If true - remove existing columns
-  rm_cols <- unique(known_mf[, category])
-  existing_cols <- rm_cols[(rm_cols %in% colnames(mfd))]
-  if (length(existing_cols) > 0) mfd[, (existing_cols) := NULL]
+  # Default for surfactant filter
+  # to do: Can be removed once categories column is used for subsetting by filter function
+  if ("surfactant" %in% colnames(dt)) {
+    dt[is.na(surfactant), surfactant := 0]
+  }
 
-# Add information of known molecular formulas to formula table (mfd)
-# if formula in known_mf_tmp does not exist in mfd, values are set to zero
-  mfd <- known_mf_tmp[mfd, on = "mf"]
-  mfd <- tmp_categ[mfd, on = "mf"]
-  mfd[!is.na(categories) & categories %like% ","]
-
-# Surfactant filter is part of the main filter function f_um_filter
-# and requires a default of 0.
-  mfd[is.na(surfactant), surfactant := 0]
-
-  mfd <- remove_empty_columns(mfd)
-
-  # if(any(names(mfd) %in% categ)){
-  #   warning("The assignment of molecular formula classes (`add_known_mf()`) as additional columns will be depricated.\n",
-  #           "In future ume versions only one column 'categories' will be added to 'mfd'.")
-  # }
-
-  return(mfd[])
+  return(dt[])
 }

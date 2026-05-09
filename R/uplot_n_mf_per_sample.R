@@ -2,7 +2,7 @@
 #'
 #' @title Number of Molecular Formulas per Sample Plot
 #' @name uplot_n_mf_per_sample
-#' @family plots
+#' @family uplots
 #'
 #' @description
 #' Creates a bar plot showing how many molecular formulas were assigned per

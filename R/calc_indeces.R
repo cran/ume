@@ -51,38 +51,49 @@
 #' @export
 
 calc_ideg <- function(mfd, mf_col = "mf", magnitude_col = "i_magnitude", grp = "file_id", ...) {
-  # Validate input arguments
-  if (!inherits(mfd, "data.table")) stop("'mfd' must be a data.table.")
-  if (!mf_col %in% names(mfd)) stop(paste("Column", mf_col, "not found in 'mfd'."))
-  if (!magnitude_col %in% names(mfd)) stop(paste("Column", magnitude_col, "not found in 'mfd'."))
-  if (!grp %in% names(mfd)) {
-    warning(paste0("Grouping column '", grp, "' not found. Calculating Ideg without grouping."))
-    grp <- NULL
-  }
 
-# Define NEG and POS molecular formulas
+  cls <- ideg_n <- mag <- mag_sum <- mag_sum_neg <- mag_sum_pos <- mass_number <- NULL
+  n_neg <- n_pos <- parent_label <- sum_neg <- sum_pos <- tmp <- NULL
+
+  if (!inherits(mfd, "data.table")) mfd <- data.table::as.data.table(mfd)
+  if (!mf_col %in% names(mfd)) stop("Column ", mf_col, " not found in 'mfd'.")
+  if (!magnitude_col %in% names(mfd)) stop("Column ", magnitude_col, " not found in 'mfd'.")
+  if (!grp %in% names(mfd)) stop("Grouping column '", grp, "' not found in 'mfd'.")
+
   NEG <- c("C17H20O9", "C19H22O10", "C20H22O10", "C20H24O11", "C21H26O11")
   POS <- c("C13H18O7", "C14H20O7", "C15H22O7", "C15H22O8", "C16H24O8")
+  all_mf <- c(POS, NEG)
 
-  cols <- c(grp, mf_col, magnitude_col)
-  t <- mfd[mf %in% c(POS, NEG), ..cols]
-  t <- t[mf %in% POS, ideg:="pos"]
-  t <- t[mf %in% NEG, ideg:="neg"]
+  # 1) collapse LCMS spectra within each analysis: sum intensity per formula
+  t <- mfd[get(mf_col) %in% all_mf,
+           .(mf = get(mf_col),
+             mag = as.numeric(get(magnitude_col))),
+           by = grp]
 
-  t <- data.table::dcast(t, get(grp)~ideg, fun.aggregate = list(length, sum), value.var = "i_magnitude")
-  if("grp" %in% names(t)){data.table::setnames(t, "grp", grp)}
+  if (nrow(t) == 0L) {
+    out <- unique(mfd[, .(tmp = 1L), by = grp])[, tmp := NULL]
+    out[, `:=`(ideg = NA_real_, ideg_n = 0L)]
+    return(out[])
+  }
 
-# Make sure that all necessary columns for index calculation exist
-  cols2 <- c("i_magnitude_sum_neg", "i_magnitude_sum_pos", "i_magnitude_length_neg", "i_magnitude_length_pos")
-  cols2 <- cols2[!cols2 %in% names(t)]
+  t_sum <- t[, .(mag_sum = sum(mag, na.rm = TRUE)), by = c(grp, "mf")]
 
-  if(length(cols2)>0) t[, c(cols2):=NA]
+  # 2) classify and compute index
+  t_sum[, cls := data.table::fifelse(mf %in% NEG, "neg",
+                                     data.table::fifelse(mf %in% POS, "pos", NA_character_))]
 
-# Calculate Ideg index
-  t <- t[, .(ideg=round(i_magnitude_sum_neg/(i_magnitude_sum_neg+i_magnitude_sum_pos), 3)
-        , ideg_n=sum(i_magnitude_length_neg, i_magnitude_length_pos)), grp]
+  sums <- t_sum[, .(
+    mag_sum_neg = sum(mag_sum[cls == "neg"], na.rm = TRUE),
+    mag_sum_pos = sum(mag_sum[cls == "pos"], na.rm = TRUE),
+    n_neg       = sum(cls == "neg"),
+    n_pos       = sum(cls == "pos")
+  ), by = grp]
 
-  return(t[])
+  sums[, ideg := round(mag_sum_neg / (mag_sum_neg + mag_sum_pos), 3)]
+  sums[(mag_sum_neg + mag_sum_pos) == 0, ideg := NA_real_]
+  sums[, ideg_n := as.integer(n_neg + n_pos)]
+
+  sums[, c(grp, "ideg", "ideg_n"), with = FALSE][]
 }
 
 # Calculate iterr ####
@@ -93,7 +104,7 @@ calc_ideg <- function(mfd, mf_col = "mf", magnitude_col = "i_magnitude", grp = "
 #' of peaks that correlate positively with delta13C) while low values represent less terrestrial
 #' material (i.e. higher contribution of peaks that correlate negatively with delta13C).
 #' Iterr / Iterr2 are calculated from a peak magnitude ratio of 50 or 5 POS and NEG formulas, respectively:
-#' sum(POS) / (sum(POS) + sum(NEG))
+#' sum(terr) / (sum(terr) + sum(marine))
 #' Therefore Iterr / Iterr2 range between 1 and 0. It should be noted that absolute values strongly depend
 #' on factors such as type of solid phase extraction, ionization method, instrument settings etc.
 #' Therefore values can only be interpreted as relative changes.
@@ -105,7 +116,14 @@ calc_ideg <- function(mfd, mf_col = "mf", magnitude_col = "i_magnitude", grp = "
 #' @param magnitude_col Name of the column containing absolute or
 #' relative mass peak magnitudes (string).
 #' @import data.table
-#' @keywords misc
+#' @references
+#' Medeiros P.M., Seidel M., Niggemann J., Spencer R.G.M., Hernes P.J.,
+#' Yager P.L., Miller W.L., Dittmar T., Hansell D.A. (2016).
+#' A novel molecular approach for tracing terrigenous dissolved organic matter
+#' into the deep ocean. *Global Biogeochemical Cycles*, **30**, 689-699.
+#' \doi{10.1002/2015gb005320}
+#'
+#' @keywords indeces
 #' @return Iterr and iterr2 values
 #' @examples
 #' library(data.table)
@@ -160,74 +178,76 @@ calc_ideg <- function(mfd, mf_col = "mf", magnitude_col = "i_magnitude", grp = "
 #' )
 #' @export
 
-calc_iterr <- function(mfd, mf_col = "mf", magnitude_col = "i_magnitude", grp = "file_id", ...){
+calc_iterr <- function(mfd, mf_col = "mf", magnitude_col = "i_magnitude", grp = "file_id", ...) {
 
-  if(grp %in% names(mfd) == FALSE){
-    warning(paste0("There exists no column '", grp, "' in molecular formula table 'mfd'."
-                   , "\nNo grouping will be applied to calculate 'Ideg'."))
-    grp <- 1
+  cls <- ideg_n <- mag <- mag_sum <- mag_sum_neg <- mag_sum_pos <- mass_number <- NULL
+  n_neg <- n_pos <- parent_label <- sum_neg <- sum_pos <- tmp <- NULL
+
+  if (!inherits(mfd, "data.table")) mfd <- data.table::as.data.table(mfd)
+  if (!mf_col %in% names(mfd)) stop("Column ", mf_col, " not found in 'mfd'.")
+  if (!magnitude_col %in% names(mfd)) stop("Column ", magnitude_col, " not found in 'mfd'.")
+  if (!grp %in% names(mfd)) stop("Grouping column '", grp, "' not found in 'mfd'.")
+
+  NEG <- c('C13H12O5','C15H14O4','C14H12O5','C14H14O5','C13H12O6','C16H16O4',
+           'C15H14O5','C14H12O6','C15H16O5','C14H14O6','C16H14O5','C16H16O5',
+           'C15H14O6','C15H16O6','C14H14O7','C17H16O5','C16H14O6','C17H18O5',
+           'C16H16O6','C15H14O7','C17H16O6','C16H14O7','C18H18O6','C17H16O7',
+           'C17H18O7','C18H16O7','C18H18O7','C17H16O8','C19H18O7','C20H20O7',
+           'C19H18O8','C20H18O9','C19H16O10','C21H20O9','C20H18O10','C22H22O9',
+           'C21H20O10','C23H22O10','C24H24O10','C25H26O10')
+
+  POS <- c('C15H19NO6','C15H21NO6','C17H21NO7','C17H23NO7','C17H22O8','C16H21NO8',
+           'C17H20N2O7','C17H19NO8','C18H23NO7','C17H21NO8','C18H24O8','C16H19NO9',
+           'C17H23NO8','C17H22O9','C17H24O9','C18H21NO8','C17H19NO9','C18H23NO8',
+           'C18H22O9','C17H21NO9','C18H24O9','C18H20N2O8','C18H21NO9','C19H24O9',
+           'C18H23NO9','C18H22O10','C18H24O10','C20H24O9','C19H22O10','C20H26O9',
+           'C19H24O10','C19H26O10','C20H24O10','C20H26O10','C19H24O11','C20H24O11',
+           'C20H26O11','C20H26O12','C22H28O11','C21H28O12')
+
+  NEG2 <- c('C17H18O7','C18H18O7','C17H16O7','C17H16O8','C15H16O6')
+  POS2 <- c('C20H24O9','C20H24O10','C19H22O10','C17H21NO8','C20H26O9')
+
+  all_mf <- unique(c(NEG, POS, NEG2, POS2))
+
+  # 1) collapse LCMS spectra within each analysis: sum intensity per formula
+  t <- mfd[get(mf_col) %in% all_mf,
+           .(mf  = get(mf_col),
+             mag = as.numeric(get(magnitude_col))),
+           by = grp]
+
+  if (nrow(t) == 0L) {
+    out <- unique(mfd[, .(tmp = 1L), by = grp])[, tmp := NULL]
+    out[, `:=`(iterr = NA_real_, iterr_n = 0L, iterr2 = NA_real_, iterr2_n = 0L)]
+    return(out[])
   }
 
-  NEG <- c('C13H12O5', 'C15H14O4', 'C14H12O5', 'C14H14O5', 'C13H12O6', 'C16H16O4'
-           , 'C15H14O5', 'C14H12O6', 'C15H16O5', 'C14H14O6', 'C16H14O5', 'C16H16O5'
-           , 'C15H14O6', 'C15H16O6', 'C14H14O7', 'C17H16O5', 'C16H14O6', 'C17H18O5'
-           , 'C16H16O6', 'C15H14O7', 'C17H16O6', 'C16H14O7', 'C18H18O6', 'C17H16O7'
-           , 'C17H18O7', 'C18H16O7', 'C18H18O7', 'C17H16O8', 'C19H18O7', 'C20H20O7'
-           , 'C19H18O8', 'C20H18O9', 'C19H16O10', 'C21H20O9', 'C20H18O10', 'C22H22O9'
-           , 'C21H20O10', 'C23H22O10', 'C24H24O10', 'C25H26O10')
-  POS <- c('C15H19NO6', 'C15H21NO6', 'C17H21NO7', 'C17H23NO7', 'C17H22O8', 'C16H21NO8'
-           , 'C17H20N2O7', 'C17H19NO8', 'C18H23NO7', 'C17H21NO8', 'C18H24O8', 'C16H19NO9'
-           , 'C17H23NO8', 'C17H22O9', 'C17H24O9', 'C18H21NO8', 'C17H19NO9', 'C18H23NO8'
-           , 'C18H22O9', 'C17H21NO9', 'C18H24O9', 'C18H20N2O8', 'C18H21NO9', 'C19H24O9'
-           , 'C18H23NO9', 'C18H22O10', 'C18H24O10', 'C20H24O9', 'C19H22O10', 'C20H26O9'
-           , 'C19H24O10', 'C19H26O10', 'C20H24O10', 'C20H26O10', 'C19H24O11', 'C20H24O11'
-           , 'C20H26O11', 'C20H26O12', 'C22H28O11', 'C21H28O12')
+  t_sum <- t[, .(mag_sum = sum(mag, na.rm = TRUE)), by = c(grp, "mf")]
 
-  NEG2 <- c('C17H18O7', 'C18H18O7', 'C17H16O7', 'C17H16O8', 'C15H16O6')
-  POS2 <- c('C20H24O9', 'C20H24O10', 'C19H22O10', 'C17H21NO8', 'C20H26O9')
+  # helper to compute one index
+  one_index <- function(dt, pos_set, neg_set, idx_name) {
+    dt2 <- dt[mf %in% c(pos_set, neg_set)]
+    dt2[, cls := data.table::fifelse(mf %in% pos_set, "pos", "neg")]
 
-  cols <- c(grp, mf_col, magnitude_col)
-  t <- mfd[mf %in% c(POS, NEG), ..cols]
-  t <- t[mf %in% POS2, iterr2:="pos2"]
-  t <- t[mf %in% NEG2, iterr2:="neg2"]
-  t <- t[mf %in% POS, iterr:="pos"]
-  t <- t[mf %in% NEG, iterr:="neg"]
+    res <- dt2[, .(
+      sum_pos = sum(mag_sum[cls == "pos"], na.rm = TRUE),
+      sum_neg = sum(mag_sum[cls == "neg"], na.rm = TRUE),
+      n_pos   = sum(cls == "pos"),
+      n_neg   = sum(cls == "neg")
+    ), by = grp]
 
-  dt2 <- data.table::dcast(t, get(grp)~iterr2, fun.aggregate = list(length, sum)
-                         , value.var = "i_magnitude"
-                         , )
-  if("grp" %in% names(dt2)){data.table::setnames(dt2, "grp", grp)}
+    res[, (idx_name) := round(sum_pos / (sum_pos + sum_neg), 3)]
+    res[(sum_pos + sum_neg) == 0, (idx_name) := NA_real_]
+    res[, paste0(idx_name, "_n") := as.integer(n_pos + n_neg)]
 
-# Make sure that all necessary columns for index calculation exist
-  cols2 <- c("i_magnitude_sum_neg2", "i_magnitude_sum_pos2",
-             "i_magnitude_length_neg2", "i_magnitude_length_pos2")
-  cols2 <- cols2[!cols2 %in% names(dt2)]
-  if(length(cols2)>0) dt2[, c(cols2):=NA]
+    res[, c(grp, idx_name, paste0(idx_name, "_n")), with = FALSE]
+  }
 
-# Calculate Iterr2 index
-  dt2 <- dt2[, .(iterr2=round(i_magnitude_sum_neg2/(i_magnitude_sum_neg2+i_magnitude_sum_pos2), 3)
-             , iterr2_n=sum(i_magnitude_length_neg2, i_magnitude_length_pos2)), grp]
+  dt_iterr  <- one_index(t_sum, POS,  NEG,  "iterr")
+  dt_iterr2 <- one_index(t_sum, POS2, NEG2, "iterr2")
 
-# Calculate Iterr2
-  dt <- data.table::dcast(t, get(grp)~iterr, fun.aggregate = list(length, sum)
-                          , value.var = "i_magnitude"
-                          , )
-  if("grp" %in% names(dt)){data.table::setnames(dt, "grp", grp)}
-
-# Make sure that all necessary columns for index calculation exist
-  cols2 <- c("i_magnitude_sum_neg", "i_magnitude_sum_pos", "i_magnitude_length_neg", "i_magnitude_length_pos")
-  cols2 <- cols2[!cols2 %in% names(dt)]
-  if(length(cols2)>0) dt[, c(cols2):=NA]
-
-# Calculate Iterr index
-  dt <- dt[, .(iterr=round(i_magnitude_sum_neg/(i_magnitude_sum_neg+i_magnitude_sum_pos), 3)
-               , iterr_n=sum(i_magnitude_length_neg, i_magnitude_length_pos)), grp]
-
-# Combine Iterr and Iterr2
-  x <- dt2[dt, on = grp]
-  x[]
-  return(x)
+  dt_iterr2[dt_iterr, on = grp][]
 }
+
 
 
 # Calculate the Simpson diversity index ####

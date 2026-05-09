@@ -1,6 +1,6 @@
 #' @title H/C vs Molecular Mass Plot
 #' @name uplot_hc_vs_m
-#' @family plots
+#' @family uplots
 #'
 #' @description
 #' Creates a scatter plot of the hydrogen-to-carbon ratio (H/C) versus molecular
@@ -13,6 +13,8 @@
 #'
 #' @inheritParams main_docu
 #' @inheritDotParams f_colorz
+#'
+#'
 #'
 #' @param df A `data.table` containing columns:
 #'   - `nm`: molecular mass

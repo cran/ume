@@ -39,13 +39,18 @@ counts per formula.}
 \item{mz}{String. Name of the column that contains mass-to-charge information
 (default: \code{"mz"}).}
 
+\item{palname}{Character. Name of the palette. Available palettes:
+\code{"black"}, \code{"redblue"}, \code{"ratios"}, \code{"rainbow"}, \code{"awi"},
+\code{"viridis"}, \code{"inferno"}, \code{"terrain.colors"}, \code{"gray"}.}
+
 \item{pl}{data.table containing peak data. Mandatory columns include neutral
 molecular mass (\code{mass}), peak magnitude (\code{i_magnitude}), and a peak
 identifier (\code{peak_id}).}
 
-\item{logo}{Logical. If TRUE, adds a UME caption.}
+\item{hover_cols}{Character vector: variables to include in plotly tooltip.
+Defaults to \code{c("dbe_o", "N")}. Uses \code{nice_labels_dt} for readability.}
 
-\item{palname}{Color palette name for f_colorz() (viridis, magma, plasma, etc.).}
+\item{logo}{Logical. If TRUE, adds a UME caption.}
 
 \item{nice_labels}{Logical. If true (default) axis/legend labels are generated from ume::nice_labels_dt.}
 
@@ -67,6 +72,11 @@ to be used (e.g. for clustering or color coding). Default usually is "norm_int" 
 \item{cex.lab}{Numeric. Size of axis labels (default is \code{1.4}).}
 
 \item{z_var}{Character. Column name for variable used for color-coding. Content of column should be numeric.}
+
+\item{bins}{Numeric. Number of bins(e.g. for the x-scale in a histogram)}
+
+\item{fun}{Function used to aggregate \code{z_var} for identical combinations.
+Default is \code{median}.}
 
 \item{...}{Additional arguments passed to methods.}
 }

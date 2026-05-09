@@ -1,6 +1,6 @@
 #' @title Plot Mass Accuracy vs m/z
 #' @name uplot_ma_vs_mz
-#' @family plots
+#' @family uplots
 #'
 #' @description
 #' Generates a UME-style scatter plot showing mass accuracy (`ppm`)

@@ -15,7 +15,7 @@ counts per formula.}
 \item{col_order}{A list of column names that defines the order of columns of mfd. Default is:
 cols = c("sample_tag", "sample_id", "file", "file_id", "peak_id", "i_magnitude", "norm_int", "m", "m_cal", "ppm", "nm", "mf", "dbe",
 "c", "h", "n", "o", "p", "s", "hc", "oc", "nc", "sc", "ai", "z", "kmd")
-If "cols" is NULL the default order is applied.}
+If "col_order" is NULL the default order is applied.}
 
 \item{...}{Additional arguments passed to methods.}
 }

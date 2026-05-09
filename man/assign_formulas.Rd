@@ -53,7 +53,7 @@ mass accuracy threshold.
 }
 \description{
 Assigns molecular formulas to molecular masses using a predefined library.
-Input of the peaklist (\code{pl}) is internally checked \code{\link[=as_peaklist]{as_peaklist()}},
+Input of the peaklist (\code{pl}) is internally checked \code{as_peaklist()},
 converted to neutral masses \code{\link[=calc_neutral_mass]{calc_neutral_mass()}}, and assigned with
 molecular formulas based on the mass accuracy (\code{ma_dev}) provided \code{\link[=calc_ma_abs]{calc_ma_abs()}}.
 The input can be either:
@@ -62,7 +62,7 @@ The input can be either:
 and additional metadata
 .
 \item A numeric vector of m/z values or neutral masses without additional metadata
-(internally checked and standardized by \code{\link[=as_peaklist]{as_peaklist()}}).
+(internally checked and standardized by \code{as_peaklist()}).
 }
 }
 \details{
@@ -72,12 +72,16 @@ based on mass accuracy thresholds. If 13C, 15N, or 34S isotope information
 is missing, additional columns are added to the output table.
 }
 \examples{
-# Example using demo data
+# Example using demo data and demo peak list:
 assign_formulas(pl = peaklist_demo,
                 formula_library = ume::lib_demo,
                 pol = "neg",
                 ma_dev = 0.2,
                 verbose = FALSE)
+
+ # Example using a given mass and UME demo library:
+ mfd <- assign_formulas(pl = 254.0426527, formula_library = ume::lib_demo,
+ pol = "neutral", ma_dev = 0.5, verbose = TRUE)
 }
 \author{
 Boris P. Koch

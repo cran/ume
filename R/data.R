@@ -44,6 +44,13 @@
 #' @description Contains masses, valences, isotopes and isotope ratios of elements
 #' based on data by NIST Physical Measurement Laboratory (https://www.nist.gov/pml).
 #' @family ume data
+#'
+#' @references
+#' Hill E.A. (1900). On a system of indexing chemical literature; adopted
+#' by the classification division of the U. S. patent office.
+#' *Journal of the American Chemical Society*, **22**, 478-494.
+#' \doi{10.1021/ja02046a005}
+#'
 #' @format A data.table having 288 rows and 23 variables:
 #' \describe{
 #' \item{element}{Element symbol in lower case}
@@ -160,3 +167,21 @@
 #' @source {taken from www.awi.de}
 #' @examples data(nice_labels_dt)
 "nice_labels_dt"
+
+
+#' @title Internal raster of the UME logo
+#' @name ume_logo_raster
+#' @docType data
+#' @description This object contains the preloaded raster version of the UME logo,
+#' generated once during package development from
+#' `inst/figures/ume_package_icon.png`.
+#'
+#' It is used internally by `uplots_add_ume_logo()` to avoid runtime
+#' dependencies on the **png** package and to ensure the logo can be added
+#' without file I/O.
+#'
+#' @format A 3D numeric array representing an RGBA raster image.
+#'
+#' @usage NULL
+#' @keywords internal
+NULL

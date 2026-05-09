@@ -10,6 +10,13 @@
 #' For example, the column name "C" will return "12C" isotope data.
 #' @inheritParams main_docu
 #' @keywords misc
+#'
+#' @references
+#' Hill E.A. (1900). On a system of indexing chemical literature; adopted
+#' by the classification division of the U. S. patent office.
+#' *Journal of the American Chemical Society*, **22**, 478-494.
+#' \doi{10.1021/ja02046a005}
+#'
 #' @return A data.table containing information on all isotopes identified in mfd
 #' and a column "orig_name" having the original names of the
 #' isotope / element columns in `mfd`. Results are ordered according to Hill system.

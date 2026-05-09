@@ -52,11 +52,13 @@ uplot_freq_vs_ppm(mf_data_demo)
 
 }
 \seealso{
-Other plots: 
+Other uplots: 
 \code{\link{uplot_cluster}()},
 \code{\link{uplot_cvm}()},
 \code{\link{uplot_dbe_minus_o_freq}()},
 \code{\link{uplot_dbe_vs_c}()},
+\code{\link{uplot_dbe_vs_ma}()},
+\code{\link{uplot_dbe_vs_o}()},
 \code{\link{uplot_freq_ma}()},
 \code{\link{uplot_hc_vs_m}()},
 \code{\link{uplot_heteroatoms}()},
@@ -72,4 +74,4 @@ Other plots:
 \code{\link{uplot_ri_vs_sample}()},
 \code{\link{uplot_vk}()}
 }
-\concept{plots}
+\concept{uplots}

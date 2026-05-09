@@ -3,6 +3,7 @@
 #' @description Add isotope information to the parent mass and optionally remove isotopoloques from mfd table.
 #' Required for further data evaluation that considers isotope information.
 #' @family Formula assignment
+#' @family isotopes
 #' @inheritParams main_docu
 #' @param remove_isotopes If set to TRUE (default), all entries for isotopologues are removed from mfd.
 #' The main isotope information for each parent ion is still maintained in the "intxy"-columns.

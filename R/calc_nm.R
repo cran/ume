@@ -31,8 +31,9 @@ calc_nm <- function(mfd, ...) {
 
   # Check if input is a character or character vector of molecular formulas
   if(is.character(mfd)){
-    mfd <- convert_molecular_formula_to_data_table(mf = mfd)
-    return(mfd[, nm])
+
+    mfd_new <- convert_molecular_formula_to_data_table(mf = mfd)
+    return(mfd_new[, nm])
   }
 
   # Check for empty input

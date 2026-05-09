@@ -17,7 +17,6 @@ uplot_ratios(
   palname = "ratios",
   distrib = TRUE,
   main = NA,
-  plotly = FALSE,
   ...
 )
 }
@@ -45,8 +44,6 @@ uplot_ratios(
 
 \item{main}{Optional main title}
 
-\item{plotly}{Logical: convert output plots to plotly}
-
 \item{...}{Additional arguments passed to methods.}
 }
 \value{
@@ -65,21 +62,14 @@ and plots the ratio distribution.
 \details{
 Ratio Plot in Van Krevelen Space
 }
-\examples{
-out <- uplot_ratios(
-  df = mf_data_demo,
-  grp = "file",
-  control = "Nsea_a",
-  sample  = "Fjord 01a"
-)
-
-}
 \seealso{
-Other plots: 
+Other uplots: 
 \code{\link{uplot_cluster}()},
 \code{\link{uplot_cvm}()},
 \code{\link{uplot_dbe_minus_o_freq}()},
 \code{\link{uplot_dbe_vs_c}()},
+\code{\link{uplot_dbe_vs_ma}()},
+\code{\link{uplot_dbe_vs_o}()},
 \code{\link{uplot_freq_ma}()},
 \code{\link{uplot_freq_vs_ppm}()},
 \code{\link{uplot_hc_vs_m}()},
@@ -95,4 +85,4 @@ Other plots:
 \code{\link{uplot_ri_vs_sample}()},
 \code{\link{uplot_vk}()}
 }
-\concept{plots}
+\concept{uplots}

@@ -2,15 +2,29 @@
 #' @name calc_ma
 #' @family calculations
 #' @description Calculates relative mass accuracy (ma, in parts per million) as:
-#' (measured mass - theoretical mass) / theoretical mass * 1000000
+#'
+#' \eqn{(m_{meas} - m_{calc}) / m_{calc} \times 10^6}
+
+#' where:
+#' \itemize{
+#'   \item \eqn{m_{meas}} = measured mass
+#'   \item \eqn{m_{calc}} = calculated / theoretical (exact) mass
+#' }
+
 #' Returned value is rounded to 4 digits.
+
+#' In this context the theoretical mass is represented by the mass
+#' of the assigned molecular formula.
+
+#' A small absolute **ppm value** indicates a very precise measurement and increases
+#' confidence in correct molecular formula assignment.
 
 #' @inheritParams main_docu
 #' @param m Measured mass
 #' @param m_cal Calculated (theoretical) mass.
 #' @import data.table
 #' @keywords misc
-#' @return A numeric vector of mass accuracy.
+#' @return A numeric vector of mass accuracy (rounded to 4 decimals).
 #' @examples
 #' # Use of single values
 #' calc_ma(m = 264.08641, m_cal = 264.08653)

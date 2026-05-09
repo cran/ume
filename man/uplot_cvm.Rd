@@ -2,77 +2,105 @@
 % Please edit documentation in R/uplot_cvm.R
 \name{uplot_cvm}
 \alias{uplot_cvm}
-\title{Plot of Molecular Mass (M) vs. Number of Carbon Atoms (C)}
+\title{Carbon vs Mass (CvM) Diagram}
 \usage{
 uplot_cvm(
-  df,
+  mfd,
   z_var = "co_tot",
+  fun = median,
   palname = "redblue",
   tf = FALSE,
-  col_bar = TRUE,
-  gg_size = 12,
-  logo = TRUE,
-  plotly = FALSE,
+  size_dots = 1.5,
   ...
 )
 }
 \arguments{
-\item{df}{A data.table containing columns:
-\describe{
-\item{\code{nm}}{Molecular mass (Da)}
-\item{\verb{12C}}{Number of carbon atoms}
-\item{\code{z_var}}{Variable used for color projection}
-}}
+\item{mfd}{data.table with molecular formula data as derived from
+\code{ume::assign_formulas}. Column names of elements/isotopes must match names in
+the \code{isotope} column of \code{ume::masses}; values are integers representing
+counts per formula.}
 
-\item{z_var}{Character. Column used for color mapping.}
+\item{z_var}{Character. Column name for variable used for color-coding. Content of column should be numeric.}
 
-\item{palname}{Character. Palette name passed to \code{f_colorz()}.}
+\item{fun}{Function used to aggregate \code{z_var} for identical combinations.
+Default is \code{median}.}
+
+\item{palname}{Character. Name of the palette. Available palettes:
+\code{"black"}, \code{"redblue"}, \code{"ratios"}, \code{"rainbow"}, \code{"awi"},
+\code{"viridis"}, \code{"inferno"}, \code{"terrain.colors"}, \code{"gray"}.}
 
 \item{tf}{Logical. If \code{TRUE}, applies a transformation to the color scale (default is \code{FALSE}).}
 
-\item{col_bar}{Logical. If \code{TRUE}, adds a color legend (default is \code{TRUE}).}
-
-\item{gg_size}{Base text size for \code{theme_uplots()}. Default = 12.}
-
-\item{logo}{Logical. If TRUE, adds a UME caption.}
-
-\item{plotly}{Logical. If TRUE, return interactive plotly object.}
+\item{size_dots}{Numeric. Size of the dots in the plot (default = 0.5).}
 
 \item{...}{
-  Arguments passed on to \code{\link[=f_colorz]{f_colorz}}
+  Arguments passed on to \code{\link[=uplot_wrapper]{uplot_wrapper}}
   \describe{
-    \item{\code{z}}{Numeric vector. Values whose colors should be computed.}
-    \item{\code{col_num}}{Integer. Number of colors in the palette (default: \code{100}).}
-    \item{\code{verbose}}{logical; if \code{TRUE}, show progress messages.}
+    \item{\code{title}}{Optional character string. Plot title. Set \code{title_show = FALSE}
+to suppress the title entirely.}
+    \item{\code{title_show}}{Logical. Display the plot title? Default: \code{TRUE}.}
+    \item{\code{title_size}}{Numeric. Font size of the title (points).}
+    \item{\code{ume_logo}}{Logical. Add the UME package logo? Default: \code{TRUE}.}
+    \item{\code{ume_label}}{Logical. Add the vertical UME branding label?
+Default: \code{TRUE}.}
+    \item{\code{map_labels}}{A list specifying which variables should get mapped to
+human-readable labels using \code{uplots_map_labels()}. Expected elements:
+\code{x}, \code{y}, \code{colour}, \code{fill}, \code{size}. May be \code{NULL} to suppress mapping.}
+    \item{\code{p}}{A ggplot object created by a uplot_* function.}
+    \item{\code{col_bar}}{Logical. Show colour bar?}
+    \item{\code{colour_scale}}{Character. Controls how the colour aesthetic is handled.
+One of:
+\itemize{
+\item \code{"auto"} (default): Automatically chooses a continuous scale for numeric
+variables and a discrete scale for categorical variables.
+\item \code{"continuous"}: Forces a continuous colour scale.
+\item \code{"discrete"}: Forces a discrete colour scale.
+\item \code{"none"}: Do not modify the colour scale.
+}}
+    \item{\code{x_npc_logo,y_npc_logo}}{NPC coordinates for logo placement.}
+    \item{\code{x_npc_label,y_npc_label}}{NPC coordinates for label placement.}
+    \item{\code{interactive}}{Logical. Return plotly object?}
+    \item{\code{plotly}}{Logical. If TRUE, return interactive plotly object.}
+    \item{\code{text_size}}{Numeric font size (in points).}
   }}
 }
 \value{
-A ggplot2 or Plotly object.
+A ggplot or plotly object.
 }
 \description{
-Generates a scatter plot of \emph{molecular mass (M)} versus \emph{carbon atom count (C)},
-color-coded by a selected variable (\code{z_var}).
-
-This visualization follows the concept of the Carbon-vs-Mass (CvM) diagram
-introduced by \strong{Reemtsma (2010)}.
+Generates a scatter plot of nominal molecular mass (\code{nm}) versus carbon count (\verb{12C}),
+coloured by the median a supplied variable (\code{z_var}), following Reemtsma (2010).
 }
 \details{
-Plot of Molecular Mass (M) vs. Number of Carbon Atoms (C)
+Carbon vs Mass (CvM) Diagram
 }
 \examples{
-uplot_cvm(mf_data_demo, z_var = "co_tot", logo = FALSE)
+uplot_cvm(mfd = mf_data_demo, z_var = "co_tot", ume_logo = FALSE)
+uplot_cvm(mfd = mf_data_demo, z_var = "norm_int", palname = "viridis")
+
+\dontrun{
+uplot_cvm(mfd = mf_data_demo, z_var = "co_tot", interactive = TRUE)
+uplot_cvm(mf_data_demo, base_size = 11, palname = "awi", tf = TRUE,
+  title_show = FALSE, col_bar = FALSE)
+}
+
+
 
 }
 \references{
 Reemtsma, T. (2010).
-\emph{The carbon versus mass diagram to visualize and exploit FTICR-MS data of natural organic matter.}
-J. Mass Spectrom., \strong{45}, 382–390. \doi{10.1002/jms.1722}
+The carbon versus mass diagram to visualize and exploit FTICR-MS data of
+natural organic matter.
+\emph{Journal of Mass Spectrometry}, 45(4), 382–390.
+\doi{10.1002/jms.1722}
 }
 \seealso{
-Other plots: 
+Other uplots: 
 \code{\link{uplot_cluster}()},
 \code{\link{uplot_dbe_minus_o_freq}()},
 \code{\link{uplot_dbe_vs_c}()},
+\code{\link{uplot_dbe_vs_ma}()},
+\code{\link{uplot_dbe_vs_o}()},
 \code{\link{uplot_freq_ma}()},
 \code{\link{uplot_freq_vs_ppm}()},
 \code{\link{uplot_hc_vs_m}()},
@@ -89,4 +117,4 @@ Other plots:
 \code{\link{uplot_ri_vs_sample}()},
 \code{\link{uplot_vk}()}
 }
-\concept{plots}
+\concept{uplots}

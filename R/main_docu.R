@@ -47,12 +47,18 @@
 #' @param mz String. Name of the column that contains mass-to-charge information
 #' (default: \code{"mz"}).
 #'
+#' @param palname Character. Name of the palette. Available palettes:
+#'   `"black"`, `"redblue"`, `"ratios"`, `"rainbow"`, `"awi"`,
+#'   `"viridis"`, `"inferno"`, `"terrain.colors"`, `"gray"`.
+#'
 #' @param pl data.table containing peak data. Mandatory columns include neutral
 #' molecular mass (\code{mass}), peak magnitude (\code{i_magnitude}), and a peak
 #' identifier (\code{peak_id}).
-
+#'
+#' @param hover_cols Character vector: variables to include in plotly tooltip.
+#'   Defaults to `c("dbe_o", "N")`. Uses `nice_labels_dt` for readability.
+#'
 #' @param logo Logical. If TRUE, adds a UME caption.
-#' @param palname Color palette name for f_colorz() (viridis, magma, plasma, etc.).
 #' @param nice_labels Logical. If true (default) axis/legend labels are generated from ume::nice_labels_dt.
 #' @param col_bar Logical. If `TRUE`, adds a color legend (default is `TRUE`).
 #' @param plotly Logical. If TRUE, return interactive plotly object.
@@ -64,6 +70,10 @@
 #' @param cex.axis Numeric. Size of axis text (default is `1`).
 #' @param cex.lab Numeric. Size of axis labels (default is `1.4`).
 #' @param z_var Character. Column name for variable used for color-coding. Content of column should be numeric.
+#' @param bins Numeric. Number of bins(e.g. for the x-scale in a histogram)
+#'
+#' @param fun Function used to aggregate `z_var` for identical combinations.
+#' Default is `median`.
 #'
 #' @param ... Additional arguments passed to methods.
 #'

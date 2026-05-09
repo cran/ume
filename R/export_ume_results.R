@@ -165,7 +165,7 @@ export_ume_results <- function(
     user_metadata = metadata
   )
 
-  dput(meta, file = file.path(outdir, "metadata.R"))
+  dput(meta, file = file.path(outdir, paste0(prefix, "_metadata.R")))
 
   # ---------------------------------------------------------------------------
   # Export figures

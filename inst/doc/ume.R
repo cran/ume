@@ -6,19 +6,26 @@ on.exit(options(old_opts), add = TRUE)
 
 library(ume)
 library(pander)
+#library(formatR)
 
-knitr::opts_chunk$set(
-  tidy.opts = list(width.cutoff = 60),  # wrap code at ~60 characters
-  tidy = TRUE
-)
+# knitr::opts_chunk$set(
+#   tidy.opts = list(width.cutoff = 60),  # wrap code at ~60 characters
+#   tidy = TRUE
+# )
 
 # only demo library ume::lib_demo is used in this vignette
-  data(ume::lib_demo)
+  data(lib_demo)
 
 
 ## ----eval=FALSE---------------------------------------------------------------
 # 
 # pl <- as_peaklist("your_path_to.csv")
+# 
+
+## ----eval=FALSE---------------------------------------------------------------
+# 
+# lib <- download_library("lib_02.rds", dest = paste0(dirname(getwd()), "/lib_02.rds"))
+# # lib <- download_library("lib_05.rds", dest = paste0(dirname(getwd()), "/lib_05.rds"))
 # 
 
 ## ----example_short1, eval = F, warning=FALSE----------------------------------
@@ -95,11 +102,27 @@ knitr::opts_chunk$set(
 # # Step 10: Order the columns of the results table
 #   mfd_filt <- order_columns(mfd = mfd_filt)
 # 
+# # Alternative using pipe operator:
+#   mf_data_demo |>
+#     eval_isotopes(remove_isotopes = T) |>
+#     calc_eval_params() |>
+#     add_known_mf() |>
+#     order_columns()
+# 
 
 ## ----eval = FALSE, warning=FALSE----------------------------------------------
 # 
 # # Mass spectrum
-#   uplot_ms(pl = ume::peaklist_demo, label = "file")
+#   uplot_ms(pl = ume::peaklist_demo, label = "file",
+#            plotly = T,
+#            logo = F)
+# 
+# # Multivariate statistics
+#   # Multi-dimensional scaling:
+#     uplot_cluster(mf_data_demo[file != "Blank"], grp = "file", int_col = "i_magnitude")$mds
+# 
+#   # Cluster dendrogram
+#     uplot_cluster(mf_data_demo[file != "Blank"], grp = "file", int_col = "i_magnitude")$dendrogram
 # 
 # # Summary statistics
 #   calc_data_summary(mfd = ume::mf_data_demo)
@@ -113,8 +136,14 @@ knitr::opts_chunk$set(
 # # van Krevelen
 #   uplot_vk(mfd = ume::mf_data_demo, size_dots = 3)
 # 
-# # Precision isotope abundance:
-#   uplot_isotope_precision(mfd = ume::mf_data_demo, z_var = "nsp_tot", tf = F)
+# # Precision isotope abundance
+#   uplot_isotope_precision(mfd = ume::mf_data_demo,
+#                           z_var = "nsp_tot",
+#                           tf = F,
+#                           interactive = T, logo = T)
+# 
+# # Carbon versus mass
+#   uplot_cvm(mfd = mf_data_demo, z_var = "co_tot", interactive = TRUE)
 # 
 
 ## ----eval = F, warning=FALSE--------------------------------------------------
@@ -167,42 +196,64 @@ pander::pandoc.table(masses[1:3, ..cols], digits = 8)
 pander::pandoc.table(ume::lib_demo[1:3], digits = 10)
 
 
-## ----eval = F-----------------------------------------------------------------
+## ----custom_library,eval = FALSE----------------------------------------------
 # 
 #   ume_custom_library <- create_ume_formula_library(max_mass = 50, max_formula = "C5H12O10")
 # 
 
-## ----eval = F, echo = FALSE---------------------------------------------------
+## ----function_examples, eval = FALSE------------------------------------------
 # 
-# ## 5. UME core functions
-# #**(documentation to be expanded)**
+# # Calculate double bond equivalent (DBE) for a molecular formula
+# # Uses isotope masses and element valences defined in ume::masses
+# # Calculation based on a molecular formula character vector
+# calc_dbe("C2H4")
 # 
-# ### Double bond equivalent (DBE)
+# # Based on a UME standard table:
+# data("mf_data_demo")
+# mf_data_demo[, dbe_new:= calc_dbe(mf_data_demo)]
 # 
-# # Calculates DBE for a given formula. Uses isotope masses and element valences defined in *masses.rda*.
+# # Nominal mass
+# calc_nm(mfd = c("C2[13C]H4", "C2H4", "C2H5OH", "C2H5OH"))
 # 
+# # Exact mass
+# calc_exact_mass(mfd = "C2[13C]H4")
+# 
+# # Neutral mass for (de-) protonated ions
+# calc_neutral_mass(123.1241, pol = "neg")
+# 
+# # Calculate mass accuracy
+# calc_ma(m = 228.0269, m_cal = 228.0270026)
+# calc_ma(m = 228.0269, m_cal = calc_exact_mass("C9H8O7"))
+# 
+# # Extract the molecular formula from an InChI code:
+# inchi_to_mf("InChI=1S/C2H6O/c1-2-3/h3H,2H2,1H3")
 # 
 
-## ----function_examples--------------------------------------------------------
+## ----convert_formula, eval = FALSE--------------------------------------------
+# 
+# # Formula to table
+# convert_molecular_formula_to_data_table(mf = c("C2[13C]H4", "C2H5OH", "C2H6O"))
+# 
+# # In some specific cases the lightest isotope may not be the most abundant isotope.
+# # For these cases the function allows to choose between two interpretations of the
+# # element symbol:
+# convert_molecular_formula_to_data_table("FeC10H10", isotope_default = "most_abundant")
+# convert_molecular_formula_to_data_table("FeC10H10", isotope_default = "lightest")
+# 
+# # Table to formula
+# dt <- convert_molecular_formula_to_data_table(mf = c("C2[13C]H4", "C2H5OH", "C2H6O"))
+# 
+# convert_data_table_to_molecular_formulas(mfd = dt, isotope_formulas = T)
+# 
 
-# Calculate double bond equivalent for a molecular formula
-calc_dbe("C2H4")
+## ----isotope_expansion, eval=TRUE---------------------------------------------
 
-# Nominal mass
-calc_nm(c("C2[13C]H4", "C2H4"))
+create_isotope_expanded_table("C2H6O", elements = c("C", "O"))
 
-# Exact mass
-calc_exact_mass("C2[13C]H4")
 
-# Neutral mass for (de-) protonated ions
-calc_neutral_mass(123.1241, pol = "neg")
+## ----eval=TRUE----------------------------------------------------------------
 
-# Formula to table
-dt <- convert_molecular_formula_to_data_table("C2[13C]H4")
-dt
-
-# Table to formula
-convert_data_table_to_molecular_formulas(dt[, .(`12C`, `13C`, `1H`)])
+calc_isotope_pattern("C2H6O", rel_threshold = 0.01)
 
 
 ## ----installation, eval=FALSE-------------------------------------------------

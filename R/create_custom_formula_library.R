@@ -45,6 +45,24 @@ create_custom_formula_library <- function(mf) {
 # Define mandatory columns and add if missing
   columns_to_check <- c("13C", "15N", "34S")
 
+# Build isotope definition once
+  iso_map <- build_isotope_map(masses)
+
+  # Ensure all isotope columns exist
+  all_iso_cols <- unique(c(iso_map$parent_label, iso_map$daughter_label))
+  for (col in all_iso_cols) {
+    if (!is.na(col) && !col %in% names(lib)) {
+      lib[, (col) := 0]
+    }
+  }
+
+  # Add isotopologues
+  lib <- create_isotope_expanded_table(lib)
+  lib[mf == "C10Cl12"]
+
+  tmp <- convert_data_table_to_molecular_formulas(lib)
+  tmp[mf == "C10Cl12"]
+
 # Loop through each column and check if it exists, if not, add it with default value 0
   for (col in columns_to_check) {
     if (!col %in% names(lib)) {

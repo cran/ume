@@ -1,6 +1,6 @@
 #' @title Plot LC-MS Spectrum (or fallback MS if no RT available)
 #' @name uplot_lcms
-#' @family plots
+#' @family uplots
 #'
 #' @description
 #' Creates a 3D LC–MS plot (RT x m/z x intensity) **when retention time is available**.

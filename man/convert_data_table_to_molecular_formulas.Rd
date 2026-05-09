@@ -18,53 +18,68 @@ convert_data_table_to_molecular_formulas(
 the \code{isotope} column of \code{ume::masses}; values are integers representing
 counts per formula.}
 
-\item{isotope_formulas}{Logical. If \code{TRUE} the output table will have an additional
-molecular formula string that includes isotope information (e.g. "[12C5][13C1][1H12][16O6]")}
+\item{isotope_formulas}{Logical. If \code{TRUE}, an additional isotope-specific
+molecular formula string \code{mf_iso} is created.}
 
-\item{keep_element_sums}{description. If \code{TRUE} the output table will have
-additional columns containing the total count of atoms of an element (e.g. \code{S_tot}).}
+\item{keep_element_sums}{Logical. If \code{TRUE}, additional columns with total
+atom counts per element are returned, for example \code{C_tot}.}
 
-\item{verbose}{logical; if \code{TRUE}, show progress messages.}
+\item{verbose}{Logical. If \code{TRUE}, progress messages are printed.}
 
-\item{...}{Additional arguments passed to methods.}
+\item{...}{Additional arguments passed to \code{\link[=get_isotope_info]{get_isotope_info()}}.}
 }
 \value{
-The original table \code{mfd} as data.table having additional columns:
+The original table \code{mfd} as a \code{data.table} with additional columns:
 \describe{
-\item{mf}{Standardized molecular formula following the Hill order.}
-\item{mf_iso}{If \code{isotope_formulas = TRUE}:
-Standardized molecular formula considering all isotopes of an element.}
-\item{C_tot}{If \code{keep_element_sums = TRUE}:
-The total count of all atoms that are carbon isotopes (similar for all other elements.}
+\item{mf}{Standardized molecular formula following Hill order.}
+\item{mf_iso}{If \code{isotope_formulas = TRUE}, isotope-specific molecular
+formula.}
+\item{C_tot}{If \code{keep_element_sums = TRUE}, total count of all carbon
+isotopes. Equivalent \verb{*_tot} columns are created for other elements.}
 }
 }
 \description{
-Creates a character vector of molecular formulas and adds it as a column to the input \code{data.table}.
-The molecular formula string follows the \strong{Hill system order} for element arrangement.
-If keep_element_sums == TRUE, a data.table is returned that also provides
-the sum of atoms of each element in the molecular formula.
+Creates standardized molecular formula strings from isotope or element count
+columns and adds them to the input \code{data.table}.
 }
 \details{
-This function extracts element or isotope counts from a table with columns for each element of a molecular formula,
-including those with isotopic notation.
-It ensures that only valid elements are included based on a reference table (\code{masses}).
+The function extracts element or isotope counts from a table with one column
+per isotope or element. Valid isotope columns are detected using
+\code{\link[=get_isotope_info]{get_isotope_info()}} and the reference table \code{ume::masses}.
 
-The function internally uses the \code{ume::masses} table that contains element and isotopic symbols.
+The standard molecular formula \code{mf} is created by summing isotopes belonging
+to the same element and arranging elements according to Hill order.
+
+If \code{isotope_formulas = TRUE}, an additional \code{mf_iso} column is created that
+keeps isotope-specific information, for example \verb{[12C5][13C][1H12][16O6]}.
+
+The function preserves the original row order and keeps duplicate rows.
 }
 \section{Notes}{
 
 \itemize{
-\item The function correctly handles isotopic notations such as \verb{[13C]} and \verb{[18O2]}.
-\item The output follows the \strong{Hill order}, meaning \strong{C, H first}, followed by other elements in alphabetical order.
-\item Single-element counts (e.g., \code{C1H4} → \code{CH4}) are formatted without explicit \code{1}.
+\item Isotopic columns such as \verb{13C} are formatted as \verb{[13C]} in \code{mf_iso}.
+\item The output follows Hill order: \code{C}, \code{H}, then all other elements
+alphabetically.
+\item Single-element counts, e.g. \code{C1H4}, are formatted without explicit \code{1}.
 }
 }
 
 \examples{
-convert_data_table_to_molecular_formulas(mf_data_demo[, .(`12C`, `1H`, `14N`, `16O`, `31P`, `32S`)])
+convert_data_table_to_molecular_formulas(
+  mf_data_demo[, .(`12C`, `1H`, `14N`, `16O`, `31P`, `32S`)]
+)
+
+}
+\references{
+Hill E.A. (1900). On a system of indexing chemical literature; adopted
+by the classification division of the U. S. patent office.
+\emph{Journal of the American Chemical Society}, \strong{22}, 478-494.
+\doi{10.1021/ja02046a005}
 }
 \seealso{
 Other molecular formula functions: 
+\code{\link{check_neutral_mf}()},
 \code{\link{convert_molecular_formula_to_data_table}()}
 }
 \concept{molecular formula functions}

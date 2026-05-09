@@ -2,7 +2,7 @@
 #'
 #' @title uplot_cluster
 #' @name uplot_cluster
-#' @family plots
+#' @family uplots
 #' @description
 #' This function plots the results of a cluster analysis and a multi-dimensional scaling (MDS) plot based on the input data.
 #' It first creates a hierarchical cluster dendrogram using the Bray-Curtis dissimilarity index, followed by an MDS plot for dimensionality reduction.
@@ -68,7 +68,9 @@ uplot_cluster <- function(mfd, grp = "file_id", int_col = "norm_int", ...) {
   hclust_result <- hclust(dist_matrix, method = "average")
 
   # Plot the hierarchical clustering dendrogram
-  dendrogram_plot <- plot(hclust_result, main = "Cluster dendrogram of samples", xlab = "Samples", sub = "", cex = 0.8)
+  dendrogram_plot <- plot(hclust_result,
+                          main = "",
+                          xlab = "Samples", sub = "", cex = 0.8)
   dendrogram_plot <- grDevices::recordPlot()
 
   # Perform Multi-dimensional Scaling (MDS)
@@ -87,7 +89,7 @@ uplot_cluster <- function(mfd, grp = "file_id", int_col = "norm_int", ...) {
     marker = list(color = mds_result$points[, 1], colorscale = "Viridis", size = 10)
   ) |>
     plotly::layout(
-      title = "Multi-dimensional Scaling (MDS)",
+      #title = "Multi-dimensional Scaling (MDS)",
       xaxis = list(title = "MDS Axis 1"),
       yaxis = list(title = "MDS Axis 2")
     )

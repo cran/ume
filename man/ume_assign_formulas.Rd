@@ -34,8 +34,10 @@ The main isotope information for each parent ion is still maintained in the "int
 \code{ume::assign_formulas}. Column names of elements/isotopes must match names in
 the \code{isotope} column of \code{ume::masses}; values are integers representing
 counts per formula.}
-    \item{\code{mf_col}}{Name of the column in mfd that has the molecular formula information (default: "mf").
+    \item{\code{mf_col}}{Name of the molecular formula column if \code{mfd} is a table (default: "mf").
 Formulas have upper case element symbols and elements in the formula are ordered according to the Hill system.}
+    \item{\code{wide}}{Logical. If TRUE, return one column per category (CRAM, surfactant, ...).
+If FALSE (default), return only a single \code{categories} column.}
     \item{\code{known_mf}}{data.table with known molecular formulas (\code{ume::known_mf}).}
     \item{\code{ms_id}}{Character; name of the column identifying individual spectra (default: \code{"file_id"}).}
     \item{\code{peak_id}}{Character; name of the column identifying unique peaks (default: \code{"peak_id"}).}

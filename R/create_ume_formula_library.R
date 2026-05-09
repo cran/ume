@@ -23,6 +23,13 @@
 #' molecular formulas obtained by accurate mass spectrometry.
 #' *BMC Bioinformatics*, **8**, 105.
 #' \doi{10.1186/1471-2105-8-105}
+#'
+#' @references
+#' Hill E.A. (1900). On a system of indexing chemical literature; adopted
+#' by the classification division of the U. S. patent office.
+#' *Journal of the American Chemical Society*, **22**, 478-494.
+#' \doi{10.1021/ja02046a005}
+#'
 #' @return
 #' A `data.table` containing the generated molecular formula library.
 #' The returned object has class `"ume_library"` and includes one row per

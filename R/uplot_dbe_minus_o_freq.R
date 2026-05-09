@@ -1,84 +1,73 @@
-#' @title Frequency Plot of DBE - O
-#' @name uplot_dbe_minus_o_freq
-#' @family plots
+#' Frequency Plot of DBE - O
 #'
+#' @title Frequency Plot of DBE - O atoms
 #' @description
-#' Creates a bar plot showing the frequency distribution of `dbe_o`
-#' (DBE minus oxygen). The plot uses the unified UME plotting theme and
-#' optionally adds a small UME caption. A Plotly version can be returned.
+#' Bar plot showing the frequency distribution of double bond equivalents (dbe)
+#' minus the number of oxygen atoms in a molecular formula (`dbe_o`).
+#' The unified UME plotting system is applied (theme, labels, logo, hover text, plotly).
+#'
+#' The formula assignment strategy follows chemically motivated constraints
+#' and group-wise decision criteria based on DBE and oxygen content to
+#' distinguish reliable from equivocal molecular formulas.
 #'
 #' @inheritParams main_docu
+#' @inheritDotParams uplot_wrapper
 #'
-#' @param df A data.table containing at least the column `dbe_o`.
+#' @references
+#' Herzsprung, P., Hertkorn, N., von Tümpling, W., Harir, M., Friese, K.,
+#' & Schmitt-Kopplin, P. (2014).
+#' Understanding molecular formula assignment of Fourier transform ion
+#' cyclotron resonance mass spectrometry data of natural organic matter
+#' from a chemical point of view.
+#' \emph{Analytical and Bioanalytical Chemistry}, 406(30), 7977–7987.
+#' \doi{10.1007/s00216-014-8249-y}
+
 #'
-#' @return A ggplot2 object or, if requested, a Plotly object.
-#'
-#' @import data.table
-#' @import ggplot2
-#' @importFrom plotly ggplotly
+#' @return ggplot or plotly object
+#' @family uplots
 #'
 #' @examples
 #' uplot_dbe_minus_o_freq(mf_data_demo)
+#' uplot_dbe_minus_o_freq(mf_data_demo, interactive = TRUE, ume_logo = FALSE, title_show = FALSE)
 #'
 #' @export
+
+
 uplot_dbe_minus_o_freq <- function(
-    df,
-    gg_size = 12,
-    logo = TRUE,
-    plotly = FALSE,
+    mfd,
     ...
 ) {
 
-  # --- Validation ---------------------------------------------------------------
-  if (!"dbe_o" %in% names(df)) {
-    stop("Column 'dbe_o' not found in provided data.")
-  }
+  .aes_map <- list(
+    x = "dbe_o",
+    y = "N"
+  )
 
-  if (nrow(df) == 0) {
-    stop("The provided data frame is empty.")
-  }
+  .uplots_require_columns(
+    mfd,
+    required = .aes_map$x,
+    fun_name = "uplot_dbe_minus_o_freq()"
+  )
 
-  df <- data.table::as.data.table(df)
+  # exakte Häufigkeiten für diskrete dbe_o-Werte
+  mfd_plot <- mfd[, .N, by = .(dbe_o)][order(dbe_o)]
 
-  # --- Frequency table ----------------------------------------------------------
-  tab <- df[, .N, by = .(dbe_o)]
-  data.table::setorder(tab, dbe_o)
+  p <- ggplot2::ggplot(
+    mfd_plot,
+    ggplot2::aes(x = dbe_o, y = N)
+  ) +
+    ggplot2::geom_col(
+      width = 0.8,
+      color = "black",
+      fill  = "grey70"
+    )
 
-  # --- Base ggplot --------------------------------------------------------------
-  p <- ggplot(tab, aes(x = factor(dbe_o), y = N)) +
-    geom_col(fill = "grey70", color = "black", width = 0.8) +
-    labs(
-      title = "DBE - O Frequency",
-      x = "DBE - O",
-      y = "Count",
-      caption = if (logo) "UltraMassExplorer" else NULL
-    ) +
-    theme_uplots(base_size = gg_size)
+  p <- uplot_wrapper(
+    p,
+    map_labels = .aes_map,
+    x_npc_logo = 1.1,
+    ...
+  )
 
-  # --- Return Plotly version if requested ---------------------------------------
-  if (isTRUE(plotly)) {
-
-    pp <- plotly::ggplotly(p)
-
-    # Add caption explicitly in Plotly (ggplotly drops captions)
-    if (logo) {
-      pp <- pp |>
-        plotly::layout(
-          annotations = list(
-            list(
-              text = "<i>UltraMassExplorer</i>",
-              xref = "paper", yref = "paper",
-              x = 1, y = -0.12,
-              xanchor = "right", yanchor = "top",
-              showarrow = FALSE,
-              font = list(size = gg_size, color = "gray40")
-            )
-          )
-        )
-    }
-
-    return(pp)
-  }
-
-  return(p)
+  p
 }

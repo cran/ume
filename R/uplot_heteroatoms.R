@@ -1,6 +1,6 @@
 #' @title Heteroatom Combination vs Mass Accuracy
 #' @name uplot_heteroatoms
-#' @family plots
+#' @family uplots
 #'
 #' @description
 #' Produces a boxplot visualizing the distribution of mass accuracy (`ppm`)

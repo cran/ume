@@ -12,14 +12,11 @@
 #'
 #' @inheritParams main_docu
 #' @param z Numeric vector. Values whose colors should be computed.
-#' @param palname Character. Name of the palette. Available palettes:
-#'   `"black"`, `"redblue"`, `"ratios"`, `"rainbow"`, `"awi"`,
-#'   `"viridis"`, `"inferno"`, `"terrain.colors"`, `"gray"`.
 #' @param col_num Integer. Number of colors in the palette (default: `100`).
 #'
 #' @return A character vector of colors of the same length as `z`.
 #'
-#' @keywords olor palette
+#' @keywords color palette
 #' @keywords internal
 
 f_colorz <- function(z, tf = FALSE, palname = "viridis", col_num = 100,

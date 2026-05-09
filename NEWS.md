@@ -1,5 +1,96 @@
 ![UltraMassExplorer](inst/figures/ume_package_icon.png)
 
+### Version 1.6.1 (2026-05-09)
+
+Submitted to CRAN.
+
+#### New features
+- `calc_isotope_pattern()` returns exact mass, nominal mass, probability,
+  relative abundance, molecular formula (`mf`), and isotope-specific molecular
+  formula (`mf_iso`) for each isotope peak.
+- `inchi_to_mf()`: Extracts molecular formula string from an InChI code.
+- `check_neutral_mf()`: Is a given string for a neutral molecular formula correct?
+  - Added optional pre-validation of molecular formulas via check_neutral_mf() in convert_molecular_formula_to_data_table(). 
+  Invalid, charged, or non-formula inputs now produce informative error messages.
+  - Introduced robust parsing of molecular formulas based on masses, 
+  supporting a wide range of elements and isotope labels without hard-coded symbol lists.
+ - `calc_nm()` and related workflows now correctly preserve input order and
+  duplicate formulas when character vectors are supplied.
+  
+#### Stability and bug fixes
+- `convert_molecular_formula_to_data_table()`
+  - Added new argument `isotope_default`. Unspecific element notation such as `Mo` can now be resolved either to the
+  most abundant isotope (`"most_abundant"`, default) or to the lightest isotope (`"lightest"`).
+  - Fixed parsing errors for formulas containing multi-letter element symbols (such as `Mg) that were previously misinterpreted.
+  - Fixed incorrect splitting of multi-letter element symbols without counts (e.g. "Mo" was parsed as "M" + "o")
+  - Resolved internal inconsistencies related to isotope handling and duplicate detection.
+  - Fixed inconsistency where masses were calculated using the correct isotope but column names still reflected the lightest isotope
+  - Original input order and duplicate molecular formulas are now preserved.
+  - Improved handling of repeated element or isotope tokens such as `C2H5OH` or `Cl3[37Cl2][37Cl4]`.
+- `create_isotope_expanded_table()` now also accepts character vectors of
+  molecular formulas as input.
+- `convert_data_table_to_molecular_formulas()` was rewritten to preserve
+  original row order and duplicate entries using internal row identifiers.  
+- `check_neutral_mf()`
+  - Fixed length mismatch in data.table assignment when handling non-empty entries
+  - Improved robustness for inputs containing NA values
+  
+#### Improvements
+- `uplot_ms()`
+  - Replaced .SD[order()]-based data reduction with a faster data.table::frank()-based ranking approach
+  - Significantly improved performance for large peak lists (10⁵–10⁶+ peaks), especially when using data_reduction < 1
+  - Reduced memory overhead by avoiding repeated sorting and subsetting operations
+
+### Version 1.6.0 (2026-03-31)
+
+#### Stability and bug fixes
+- Fixed handling of grouping (grp) in calc_ideg() and calc_iterr() for LC–MS data with multiple spectra per analysis.
+- Fixed inconsistent colour scale behaviour in uplot_cvm() when z_var was omitted.
+- Fixed empty or malformed colour labels (e.g. "Number of C+O ()").
+
+#### New features
+- `validate_isotope_presence()`: Validates parent molecular formulas based on the presence or absence of
+corresponding isotope daughter signals within the same mass spectrum.
+- `create_isotope_expanded_table()`:
+  - Creates a new molecular formula table containing the original parent formulas
+and their corresponding single-isotope daughter formulas.
+  - the function is now applied in `create_custom_formula_library()` as well.
+
+- A complete overhaul of all UME plotting functions was implemented to ensure consistent styling, simplified function code, and flexible user control:
+  - Simplified plot concept:
+    - All uplot_*() functions now consist only of data preparation + base ggplot construction.
+    - Colour scales, titles, themes, labels, logo, and layout are fully managed by the wrapper.
+  - New unified plot wrapper (uplot_wrapper())
+    - Centralizes theme application, palette handling, label mapping, dot-size control, branding, and optional Plotly output.
+    - All uplot_*() functions now delegate styling to this wrapper.
+  - New theme_uplots()
+    - Clean UME visual style with unified typography, axis styling, and optional dot-size override.
+  - New branding helpers
+    - uplots_add_ume_logo() — device-independent logo placement using NPC coordinates.
+    - uplots_add_ume_label() — vertical “UltraMassExplorer” label outside the plot panel.
+    - Positioning parameters for logo and label
+  - Automatic axis/legend label mapping (uplots_map_labels())
+    - Replaces internal variable names (e.g. oc, hc, norm_int) with human-readable labels.
+  - New user-facing controls across all plots
+    - size_dots, palname, col_bar
+    - title_show, title_size
+     -ume_logo, ume_label
+  - `interactive` = TRUE for interactive plotly output
+
+#### Improvements
+- `add_known_mf()`:
+  - now accepts either a vector of molecular formulas or a data.table. 
+  A vector input gives a 2-column lookup table (mf, categories). A table input 
+  returns the original table with added `categories` column.
+  - Optional wide = TRUE mode to create one column per category (CRAM, surfactant, etc.).
+  - Simplified and more robust internal logic; no unintended column removal.
+  - function tests added to package
+  
+- `uplot_dbe_vs_ma()` replaces `uplot_dbe_vs_ppm()`
+
+- known_mf: AbioS formulas added (after Gomez-Saez et al., 2021)
+- `calc_iterr()`: documentation updated and reference added
+
 ### Version 1.5.2 (2025-12-07)
 
 #### Uplot layout
@@ -39,6 +130,7 @@
   - uplot_dbe_vs_c()
   - isotope precision plots.
 - Added optional data-reduction binning to speed up rendering of large scatterplots.
+- Added additional references for uplots
 
 #### Stability and bug fixes
 

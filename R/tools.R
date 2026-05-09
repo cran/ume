@@ -120,7 +120,7 @@ remove_id_columns <- function(df, ...){
 #' @param col_order A list of column names that defines the order of columns of mfd. Default is:
 #' cols = c("sample_tag", "sample_id", "file", "file_id", "peak_id", "i_magnitude", "norm_int", "m", "m_cal", "ppm", "nm", "mf", "dbe",
 #' "c", "h", "n", "o", "p", "s", "hc", "oc", "nc", "sc", "ai", "z", "kmd")
-#' If "cols" is NULL the default order is applied.
+#' If "col_order" is NULL the default order is applied.
 
 #' @keywords misc
 #' @import data.table
@@ -684,3 +684,67 @@ ume_library_name <- function(x) attr(x, "ume_library_name")
   (v - 1) / 1e12
 }
 
+#' Internal helper to check required columns in molecular formula data
+#'
+#' @param mfd A data.table or data.frame.
+#' @param required Character vector of required column names.
+#' @param fun_name Optional name of the calling function for clearer error messages.
+#'
+#' @return Invisibly returns TRUE if all columns exist; otherwise stops.
+#' @keywords internal
+
+.uplots_require_columns <- function(mfd, required, fun_name = "") {
+
+  # 1) flatten input safely
+  if (is.list(required)) {
+    required <- unlist(required, use.names = FALSE)
+  }
+
+  # 2) keep only unique, non-empty character names
+  required <- unique(required)
+  required <- required[is.character(required) & nzchar(required)]
+
+  # 3) check presence
+  missing <- setdiff(required, names(mfd))
+
+  if (length(missing) > 0) {
+    stop(
+      sprintf(
+        "%s requires the following columns, which are missing: %s",
+        fun_name,
+        paste(missing, collapse = ", ")
+      ),
+      call. = FALSE
+    )
+  }
+
+  invisible(TRUE)
+}
+
+
+
+# This is used for hover text
+.aes_name <- function(x) {
+  if (is.null(x)) return(NULL)
+
+  # quosure or formula: extract RHS
+  if (inherits(x, "formula")) {
+    return(deparse(x[[2]]))
+  }
+
+  # symbol
+  if (is.symbol(x)) {
+    return(as.character(x))
+  }
+
+  # fallback (should rarely happen)
+  as.character(x)
+}
+
+
+.get_aes_name <- function(x) {
+  if (is.null(x)) return(NULL)
+  if (is.symbol(x)) return(as.character(x))
+  if (is.call(x))   return(as.character(x[[2]]))
+  NULL
+}

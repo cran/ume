@@ -34,10 +34,12 @@ The main stable isotope masses 13C1, 15N1, and 34S1 are automatically added.
 }
 \seealso{
 Other internal functions: 
+\code{\link{build_isotope_map}()},
 \code{\link{extract_aquisition_params}()},
 \code{\link{extract_aquisition_params_from_folder}()},
-\code{\link{extract_metadata_from_ufz_files}()},
-\code{\link{read_xml_peaklist}()}
+\code{\link{read_xml_peaklist}()},
+\code{\link{search_mf_targets}()},
+\code{\link{validate_isotope_presence}()}
 }
 \author{
 Boris Koch

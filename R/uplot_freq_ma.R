@@ -1,6 +1,5 @@
 #' @title Histogram of Mass Accuracy
 #' @name uplot_freq_ma
-#' @family plots
 #'
 #' @description
 #' Creates a histogram of mass accuracy values (ppm).
@@ -11,79 +10,108 @@
 #'   - uses caption-style UME logo
 #'
 #' @inheritParams main_docu
+#' @inheritDotParams uplot_wrapper
+#' @param ma_col String. Name of the column having mass accuracy values.
 #'
-#' @param ma_col Character string. Column name containing mass accuracy values.
-#' @param col Histogram fill color.
+#' @return ggplot or plotly object
+#' @family uplots
 #'
-#' @return ggplot2 object, or plotly object if plotly = TRUE.
-#'
-#' @import data.table
-#' @import ggplot2
-#' @importFrom plotly ggplotly
 #' @export
+
 uplot_freq_ma <- function(
     mfd,
-    ma_col = "ppm",
-    col = "grey",
-    gg_size = 12,
-    logo = TRUE,
-    plotly = FALSE,
+    ma_col = "ppm",   # <-- default
+    bins   = NULL,
     ...
 ) {
 
   mfd <- data.table::as.data.table(mfd)
 
-  # ---- Check column -----------------------------------------------------------
-  if (!ma_col %in% names(mfd)) {
-    stop("Column '", ma_col, "' not found in dataset.")
-  }
-
-  x <- mfd[[ma_col]]
-
-  # ---- Summary statistics ------------------------------------------------------
-  med  <- round(stats::median(x, na.rm = TRUE), 2)
-  q975 <- round(stats::quantile(x, 0.975, na.rm = TRUE), 2)
-  q025 <- round(stats::quantile(x, 0.025, na.rm = TRUE), 2)
-
-  title_text <- paste0(
-    "Mass accuracy histogram\n",
-    "(Median: ", med, " ppm; ",
-    "97.5% quantile: ", q975, " ppm; ",
-    "2.5% quantile: ", q025, " ppm)"
+  # -------------------- Declarative mapping --------------------
+  .aes_map <- list(
+    x = ma_col
   )
 
-  # ---- ggplot construction ----------------------------------------------------
-  p <- ggplot2::ggplot(mfd, aes(x = .data[[ma_col]])) +
-    geom_histogram(
-      bins = 100,
-      fill = col,
-      color = "black",
-      linewidth = 0.25
-    ) +
-    labs(
-      title   = title_text,
-      x       = "Mass accuracy (ppm)",
-      y       = "Count",
-      caption = if (logo) "UltraMassExplorer" else NULL
-    ) +
-    theme_minimal(base_size = gg_size) +
-    theme(
-      plot.title  = element_text(size = gg_size + 3, face = "bold"),
-      axis.title  = element_text(size = gg_size + 2),
-      axis.text   = element_text(size = gg_size),
-      plot.caption = element_text(
-        size = gg_size - 2,
-        hjust = 1,
-        face = "italic",
-        colour = "grey40"
-      )
-    )
+  # -------------------- Validation -----------------------------
+  .uplots_require_columns(
+    mfd,
+    required = ma_col,
+    fun_name = "uplot_freq_ma()"
+  )
 
-  # ---- Convert to plotly only if requested -----------------------------------
-  if (isTRUE(plotly)) {
-    return(plotly::ggplotly(p))
+  xvals <- mfd[[ma_col]]
+
+  if (!is.numeric(xvals)) {
+    stop(sprintf("Column '%s' must be numeric for histogram.", ma_col),
+         call. = FALSE)
   }
 
-  # ---- Return ggplot ----------------------------------------------------------
-  return(p)
+  # -------------------- Bin width ------------------------------
+  rng <- range(xvals, na.rm = TRUE)
+  span <- diff(rng)
+
+  if (is.null(bins)) {
+    binwidth <- .uplots_binwidth_fd(xvals)
+  } else {
+    binwidth <- span / bins
+  }
+
+  # Fallbacks for degenerate cases (e.g. all values == 0)
+  if (!is.finite(binwidth) || binwidth <= 0) {
+
+    # If all values are identical, pick a small, sensible width
+    if (is.finite(span) && span == 0) {
+      # width ~ 1% of magnitude, but never smaller than 1e-3
+      ref <- max(abs(rng[1]), 1)
+      binwidth <- max(ref * 0.01, 1e-3)
+    } else {
+      # last-resort fallback
+      binwidth <- max(abs(stats::median(xvals, na.rm = TRUE)) * 0.01, 1e-3)
+    }
+  }
+
+  # Optional: ensure the single-value bar is visible (esp. when all == 0)
+  x_limits <- NULL
+  if (is.finite(span) && span == 0) {
+    x0 <- rng[1]
+    x_limits <- c(x0 - 2 * binwidth, x0 + 2 * binwidth)
+  }
+
+  # -------------------- Base plot ------------------------------
+  p <- ggplot2::ggplot(
+    mfd,
+    ggplot2::aes(x = .data[[ma_col]])
+  ) +
+    ggplot2::geom_histogram(
+      binwidth = binwidth,
+      boundary = 0,          # nice for ppm around 0
+      closed   = "left",
+      color = "black",
+      fill  = "grey70"
+    )
+
+  if (!is.null(x_limits)) {
+    p <- p + ggplot2::coord_cartesian(xlim = x_limits)
+  }
+
+
+  # -------------------- Summary statistics ---------------------
+  med  <- round(stats::median(xvals, na.rm = TRUE), 2)
+  q975 <- round(stats::quantile(xvals, 0.975, na.rm = TRUE), 2)
+  q025 <- round(stats::quantile(xvals, 0.025, na.rm = TRUE), 2)
+
+  title_text <- paste0(
+    "Histogram of mass accuracy (", ma_col, ")\n",
+    "(Median: ", med, "; ",
+    "97.5%: ", q975, "; ",
+    "2.5%: ", q025, ")"
+  )
+
+  # -------------------- Delegate to wrapper --------------------
+  uplot_wrapper(
+    p,
+    title      = title_text,
+    map_labels = .aes_map,
+    ...
+  )
 }

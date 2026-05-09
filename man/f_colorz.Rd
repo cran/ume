@@ -37,6 +37,6 @@ The function supports optional log-transformation of the input values,
 handles constant vectors gracefully, and maps each numeric value to a
 color in the selected palette.
 }
+\keyword{color}
 \keyword{internal}
-\keyword{olor}
 \keyword{palette}

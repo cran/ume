@@ -49,16 +49,58 @@ counts per formula.}
 A \code{ggplot} or \code{plotly} object.
 }
 \description{
-Visualizes the deviation between measured and theoretical 13C isotope ratios.
-Supports optional data reduction (binning) to greatly enhance interactive
-rendering speed in Plotly.
+Isotope precision describes how reliably the instrument reproduces the
+expected intensity of the naturally occurring \eqn{^{13}\mathrm{C}} isotope
+peak relative to its corresponding monoisotopic \eqn{^{12}\mathrm{C}} peak.
+}
+\details{
+The measured \eqn{^{13}\mathrm{C}} signal provides an
+\emph{intrinsic} validation of molecular formula assignments.
+
+For a molecule containing \eqn{n} carbon atoms with a natural abundance
+of 1.07\% for
+\eqn{^{13}\mathrm{C}}, the theoretical relative intensity
+of the isotope peak \eqn{^{13}\mathrm{C}_{1}}\eqn{^{12}\mathrm{C}_{n-1}} is:
+
+\deqn{
+I_{theo} = n \times 0.0107
+}
+
+The measured intensity \eqn{I_{meas}} provides an independent estimate of
+the number of carbon atoms:
+
+\deqn{
+n_{calc} = \frac{I_{meas}}{0.0107}
+}
+
+From this, the deviation in carbon number can be defined:
+
+\deqn{
+C_{dev} = n_{assigned} - n_{calc}
+}
+
+A value of \eqn{C_{dev} = 0} indicates perfect agreement between the
+formula assignment and the isotope-based estimate. Negative values indicate
+that the measured isotope abundance is lower than expected.
+
+Isotope precision is assessed by evaluating the distribution of
+\eqn{C_{dev}} across peaks with sufficient signal quality.
+\eqn{C_{dev}} becomes small and stable at higher signal-to-noise ratios
+(\eqn{S/N}). Therefore, isotopic peak ratios for intense mass signals
+provide an internal metric for validating molecular formula assignments.
+The function visualizes the deviation between measured and
+theoretical \eqn{^{13}\mathrm{C}} isotope ratios.
+Supports optional data reduction (binning) to enhance interactive
+rendering speed in \code{Plotly}.
 }
 \seealso{
-Other plots: 
+Other uplots: 
 \code{\link{uplot_cluster}()},
 \code{\link{uplot_cvm}()},
 \code{\link{uplot_dbe_minus_o_freq}()},
 \code{\link{uplot_dbe_vs_c}()},
+\code{\link{uplot_dbe_vs_ma}()},
+\code{\link{uplot_dbe_vs_o}()},
 \code{\link{uplot_freq_ma}()},
 \code{\link{uplot_freq_vs_ppm}()},
 \code{\link{uplot_hc_vs_m}()},
@@ -73,5 +115,11 @@ Other plots:
 \code{\link{uplot_reproducibility}()},
 \code{\link{uplot_ri_vs_sample}()},
 \code{\link{uplot_vk}()}
+
+Other isotopes: 
+\code{\link{calc_isotope_pattern}()},
+\code{\link{create_isotope_expanded_table}()},
+\code{\link{eval_isotopes}()}
 }
-\concept{plots}
+\concept{isotopes}
+\concept{uplots}

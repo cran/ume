@@ -16,42 +16,49 @@ uplot_ms(
 )
 }
 \arguments{
-\item{pl}{A data table that must contain columns for mass-to-charge ratio and peak magnitude (could be peak list or molecular formula data).}
+\item{pl}{A \code{data.table} containing at least columns for mass-to-charge ratio
+and peak magnitude (e.g. a peak list or molecular formula data).}
 
-\item{mass}{Character. Name of the column containing mass-to-charge or mass information (default = "mz").}
+\item{mass}{Character. Name of the column containing mass-to-charge or mass
+information (default = \code{"mz"}).}
 
-\item{peak_magnitude}{Character. Name of the column containing (relative) peak magnitude information (default = "i_magnitude").}
+\item{peak_magnitude}{Character. Name of the column containing peak magnitude
+(default = \code{"i_magnitude"}).}
 
-\item{label}{Character. Name of the column containing the names of the mass spectra to be displayed (default = "file_id").}
+\item{label}{Character. Name of the column identifying individual spectra
+(default = \code{"file_id"}).}
 
 \item{logo}{Logical. If TRUE, adds a UME caption.}
 
 \item{plotly}{Logical. If TRUE, return interactive plotly object.}
 
-\item{data_reduction}{Numeric. The percentage of the most abundant peaks to select per spectrum.
-This value should be between 0 and 1 (default = 1, which means all data will be displayed).
-If set to 0, no data reduction will occur, but a minimum value of 0.01 will be used to ensure some data is displayed.}
+\item{data_reduction}{Numeric between 0 and 1. Fraction of the most abundant
+peaks to retain per spectrum. Default = 1 (no reduction).
+If set to 0, a minimum of 0.01 is used to ensure some data is displayed.}
 
 \item{...}{Additional arguments passed to methods.}
 }
 \value{
-A ggplot (class "ggplot") or plotly (class "htmlwidget") object
-representing the mass spectrum.
+A \code{ggplot} object or a \code{plotly} object if \code{plotly = TRUE}.
 }
 \description{
-Plots the mass spectrum, showing magnitude versus mass-to-charge ratio (m/z).
-Optionally reduces the data by selecting the top \code{data_reduction} most abundant peaks per spectrum.
+Plots a mass spectrum, showing peak magnitude versus mass-to-charge ratio (m/z).
+
+Optionally reduces the dataset by selecting the most abundant peaks per spectrum.
 }
 \examples{
 uplot_ms(pl = peaklist_demo, data_reduction = 0.1, plotly = TRUE)
 uplot_ms(pl = peaklist_demo, data_reduction = 1, plotly = FALSE)
+
 }
 \seealso{
-Other plots: 
+Other uplots: 
 \code{\link{uplot_cluster}()},
 \code{\link{uplot_cvm}()},
 \code{\link{uplot_dbe_minus_o_freq}()},
 \code{\link{uplot_dbe_vs_c}()},
+\code{\link{uplot_dbe_vs_ma}()},
+\code{\link{uplot_dbe_vs_o}()},
 \code{\link{uplot_freq_ma}()},
 \code{\link{uplot_freq_vs_ppm}()},
 \code{\link{uplot_hc_vs_m}()},
@@ -67,4 +74,4 @@ Other plots:
 \code{\link{uplot_ri_vs_sample}()},
 \code{\link{uplot_vk}()}
 }
-\concept{plots}
+\concept{uplots}

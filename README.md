@@ -23,11 +23,11 @@ You can download them within `ume`:
 
 `data(peaklist_demo)`
 
-`mfd <- ume_assign_formulas( pl = peaklist_demo, formula_library = lib, pol = "neg", ma_dev = 0.5, verbose = TRUE )`
+`mfd <- ume_assign_formulas(pl = peaklist_demo, formula_library = lib, pol = "neg", ma_dev = 0.5, verbose = TRUE)`
 
 #### Formula filter process
 
-`mfd_filt <- ume_filter_formulas(mfd = mfd, normalization = "none", c_iso_check = T, dbe_o_max = 10, p_max = 0, s_max = 1, n_max = 2, verbose = TRUE )`
+`mfd_filt <- ume_filter_formulas(mfd = mfd, normalization = "none", c_iso_check = T, dbe_o_max = 10, p_max = 0, s_max = 1, n_max = 2, verbose = TRUE)`
 
 #### Data summary
 
@@ -53,11 +53,7 @@ Plot evaluation of carbon istope abundance:
 
 \*\*\*
 
-In case you already loaded a previous version of ume:
-
-`detach("package:ume", unload = TRUE)`
-
-`install.packages("remotes") remotes::install_git(url = "https://gitlab.awi.de/bkoch/ume.git")`
+`install.packages("ume")`
 
 
 ## Create your custom molecular formula library

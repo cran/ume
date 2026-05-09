@@ -13,11 +13,11 @@
 #' @return The original `data.table` `mfd` with additional evaluation columns:
 #'   \describe{
 #'     \item{`nm`}{Nominal molecular mass: Calculated if not already present.}
-#'     \item{`dbe`)}{Double Bond Equivalent (measure of unsaturation).}
+#'     \item{`dbe`}{Double Bond Equivalent (measure of unsaturation).}
 #'     \item{`kmd`}{Kendrick mass defect for CH4 versus O exchange.}
-#'     \item{`O/C`, `H/C`, `N/C`, `S/C`)}{Element ratios for a molecular formula.}
+#'     \item{`O/C`, `H/C`, `N/C`, `S/C`}{Element ratios for a molecular formula.}
 #'     \item{`nsp_type`, `snp_check`}{Types of combinations of N, S, and P atoms in a formula.}
-#'     \item{`nosc``}{Weighted average nominal oxidation state of carbon.}
+#'     \item{`nosc`}{Weighted average nominal oxidation state of carbon.}
 #'     \item{`delG0_Cox`}{Weighted average Gibbs free energy (Cox) in kJ/mol.}
 #'     \item{`ai`}{Aromaticity index.}
 #'     \item{`ppm_filt`}{A mass accuracy threshold calculated for each spectrum.}

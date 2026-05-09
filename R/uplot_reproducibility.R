@@ -1,6 +1,6 @@
 #' @title Check Reproducibility of Sample Analyses
 #' @name uplot_reproducibility
-#' @family plots
+#' @family uplots
 #'
 #' @description
 #' Computes reproducibility of sample analyses based on the relative intensity

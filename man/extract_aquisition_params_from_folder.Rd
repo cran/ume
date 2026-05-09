@@ -18,10 +18,12 @@ parameters from each Bruker PDF report and returns them as a combined \code{data
 }
 \seealso{
 Other internal functions: 
+\code{\link{build_isotope_map}()},
 \code{\link{create_custom_formula_library}()},
 \code{\link{extract_aquisition_params}()},
-\code{\link{extract_metadata_from_ufz_files}()},
-\code{\link{read_xml_peaklist}()}
+\code{\link{read_xml_peaklist}()},
+\code{\link{search_mf_targets}()},
+\code{\link{validate_isotope_presence}()}
 }
 \concept{internal functions}
 \keyword{internal}

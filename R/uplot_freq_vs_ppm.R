@@ -1,6 +1,6 @@
 #' @title Mass Accuracy Frequency Histogram
 #' @name uplot_freq_vs_ppm
-#' @family plots
+#' @family uplots
 #'
 #' @description
 #' Creates a histogram showing the frequency distribution of mass accuracy
@@ -30,9 +30,6 @@
 #' @examples
 #' uplot_freq_vs_ppm(mf_data_demo)
 #'
-#' @import data.table
-#' @import ggplot2
-#' @importFrom plotly ggplotly
 #' @export
 uplot_freq_vs_ppm <- function(df,
                               col = "grey",

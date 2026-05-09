@@ -20,11 +20,14 @@ counts per formula.}
 The original \code{data.table} \code{mfd} with additional evaluation columns:
 \describe{
 \item{\code{nm}}{Nominal molecular mass: Calculated if not already present.}
-\item{\code{dbe})}{Double Bond Equivalent (measure of unsaturation).}
+\item{\code{dbe}}{Double Bond Equivalent (measure of unsaturation).}
 \item{\code{kmd}}{Kendrick mass defect for CH4 versus O exchange.}
-\item{\code{O/C}, \code{H/C}, \code{N/C}, \code{S/C})}{Element ratios for a molecular formula.}
+\item{\code{O/C}, \code{H/C}, \code{N/C}, \code{S/C}}{Element ratios for a molecular formula.}
 \item{\code{nsp_type}, \code{snp_check}}{Types of combinations of N, S, and P atoms in a formula.}
-\item{\verb{nosc``\}\{Weighted average nominal oxidation state of carbon.\} \\item\{}delG0_Cox\verb{\}\{Weighted average Gibbs free energy (Cox) in kJ/mol.\} \\item\{}ai\verb{\}\{Aromaticity index.\} \\item\{}ppm_filt`}{A mass accuracy threshold calculated for each spectrum.}
+\item{\code{nosc}}{Weighted average nominal oxidation state of carbon.}
+\item{\code{delG0_Cox}}{Weighted average Gibbs free energy (Cox) in kJ/mol.}
+\item{\code{ai}}{Aromaticity index.}
+\item{\code{ppm_filt}}{A mass accuracy threshold calculated for each spectrum.}
 }
 }
 \description{

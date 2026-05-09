@@ -35,8 +35,14 @@ Other Formula assignment:
 \code{\link{calc_eval_params}()},
 \code{\link{check_formula_library}()},
 \code{\link{ume_assign_formulas}()}
+
+Other isotopes: 
+\code{\link{calc_isotope_pattern}()},
+\code{\link{create_isotope_expanded_table}()},
+\code{\link{uplot_isotope_precision}()}
 }
 \author{
 Boris P. Koch
 }
 \concept{Formula assignment}
+\concept{isotopes}

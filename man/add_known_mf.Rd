@@ -4,18 +4,19 @@
 \alias{add_known_mf}
 \title{Add metainformation derived from ume::known_mf}
 \usage{
-add_known_mf(mfd, mf_col = "mf", known_mf = ume::known_mf, ...)
+add_known_mf(mfd, mf_col = "mf", known_mf = ume::known_mf, wide = FALSE, ...)
 }
 \arguments{
-\item{mfd}{data.table with molecular formula data as derived from
-\code{ume::assign_formulas}. Column names of elements/isotopes must match names in
-the \code{isotope} column of \code{ume::masses}; values are integers representing
-counts per formula.}
+\item{mfd}{Either (1) a character vector of molecular formulas, or
+(2) a data.frame / data.table containing such a column.}
 
-\item{mf_col}{Name of the column in mfd that has the molecular formula information (default: "mf").
+\item{mf_col}{Name of the molecular formula column if \code{mfd} is a table (default: "mf").
 Formulas have upper case element symbols and elements in the formula are ordered according to the Hill system.}
 
 \item{known_mf}{data.table with known molecular formulas (\code{ume::known_mf}).}
+
+\item{wide}{Logical. If TRUE, return one column per category (CRAM, surfactant, ...).
+If FALSE (default), return only a single \code{categories} column.}
 
 \item{...}{Additional arguments passed to methods.}
 }
@@ -23,9 +24,16 @@ Formulas have upper case element symbols and elements in the formula are ordered
 A data.table containing additional columns having information on formula categories
 }
 \description{
+Annotate molecular formulas categories using \code{ume::known_mf}.
 Join molecular formula data and metadata about known formulas
-(e.g. annotate carboxylic-rich alicyclic molecules (CRAM)).
+(e.g. annotate carboxylic-rich alicyclic molecules; CRAM).
 The name of the molecular formula column will be set to "mf".
+
+This function works with:
+\itemize{
+\item a \strong{vector} of molecular formulas: returns a 2-column \code{data.table(mf, categories)}
+\item a \strong{data.table} with a formula column: returns the table with an added \code{categories} column
+}
 }
 \examples{
 add_known_mf(mfd = mf_data_demo)

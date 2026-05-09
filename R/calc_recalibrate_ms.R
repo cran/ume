@@ -147,10 +147,10 @@ calc_recalibrate_ms <- function(pl,
 # Number of identified calibrant peaks in a spectrum
   check <-
     cal_peaks[, .(n_calibrants = .N), col_spectrum_id][pl[, .(n_peaks = .N), col_spectrum_id], on = col_spectrum_id]
-  check[is.na(n_calibrants)]
 
 # Check if there are files, for which less than 'min_no_calibrants' masses was found
   no_cal <- check[n_calibrants < min_no_calibrants | is.na(n_calibrants)]
+  no_cal
 
   if (nrow(check) == nrow(no_cal)) {
     stop(

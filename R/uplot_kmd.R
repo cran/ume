@@ -2,7 +2,7 @@
 #'
 #' @title Kendrick Mass Defect (KMD) vs. Nominal Mass Plot
 #' @name uplot_kmd
-#' @family plots
+#' @family uplots
 #'
 #' @description
 #' This function generates a scatter plot of Kendrick Mass Defect (KMD) versus
@@ -11,19 +11,10 @@
 #' object.
 #'
 #' @inheritParams main_docu
-#' @inheritDotParams f_colorz
+#' @inheritDotParams uplot_wrapper
 #'
-#' @param df A `data.table` or `data.frame` containing columns:
-#'   - `nm`  (nominal mass)
-#'   - `kmd` (Kendrick mass defect)
-#'   - the color variable given in `z_var`.
-#' @param z_var Character. Name of the column used for color mapping.
-#' @param palname Character. Palette name passed to `f_colorz()`.
-#' @param size_dots Numeric. Point size.
-#' @param col_bar Logical. (Reserved for future use; currently ignored.)
-#' @param tf Logical. (Reserved for future use; currently passed to `f_colorz()` via `...` if desired.)
-#' @param cex.axis Numeric. Axis text size.
-#' @param cex.lab Numeric. Axis label size.
+#' @return A ggplot or plotly object.
+#' @family uplots
 #'
 #' @references
 #' Kendrick E. (1963). A mass scale based on CH\eqn{_2} = 14.0000 for high
@@ -35,70 +26,68 @@
 #' broadband mass spectra. *Analytical Chemistry*, **73**, 4676–4681.
 #' \doi{10.1021/ac010560w}
 #'
-#' @import data.table ggplot2
-#' @importFrom plotly ggplotly
-#'
-#' @return A `ggplot` object (or a `plotly` object if `plotly = TRUE`)
-#'   showing KMD vs nominal mass.
-#'
 #' @examples
-#' uplot_kmd(mf_data_demo, z_var = "norm_int", plotly = TRUE)
+#' uplot_kmd(mf_data_demo, z_var = "norm_int")
 #'
 #' @export
-uplot_kmd <- function(df,
-                      z_var   = "norm_int",
-                      palname = "redblue",
-                      size_dots = 0.5,
-                      col_bar   = TRUE,
-                      tf        = FALSE,
-                      logo      = TRUE,
-                      cex.axis  = 12,
-                      cex.lab   = 15,
-                      plotly    = FALSE,
-                      ...) {
 
-  zz <- color <- NULL
+uplot_kmd <- function(
+    mfd,
+    z_var = "norm_int",
+    fun = median,
+    palname = "redblue",
+    tf = FALSE,
+    size_dots = 1,
+    ...
+) {
 
-  # ensure data.table
-  if (!data.table::is.data.table(df)) {
-    df <- data.table::as.data.table(df)
+  zz <- NULL
+
+  # -------------------- Declarative mapping --------------------
+  .aes_map <- list(
+    x      = "nm",
+    y      = "kmd",
+    colour = z_var
+  )
+
+  # -------------------- Validation -----------------------------
+  .uplots_require_columns(
+    mfd,
+    required = unique(unlist(.aes_map)),
+    fun_name = "uplot_kmd()"
+  )
+
+  if (!is.function(fun)) {
+    stop("'fun' must be a function (e.g. median, mean, max).", call. = FALSE)
   }
 
-  # basic column checks
-  if (!"nm"  %in% names(df)) stop("Missing required column: 'nm' (nominal mass).")
-  if (!"kmd" %in% names(df)) stop("Missing required column: 'kmd' (Kendrick mass defect).")
-  if (!z_var %in% names(df)) stop(paste("Missing required column:", z_var))
+  # -------------------- Aggregation ----------------------------
+  mfd_plot <- mfd[,.(zz = as.numeric(fun(get(z_var), na.rm = TRUE)), N = .N),
+                  by = .(nm, kmd)
+  ]
 
-  # prepare data
-  df_kmd_vs_nm <- df[, .(nm, kmd, zz = get(z_var))]
-  data.table::setorder(df_kmd_vs_nm, zz)
-
-  # create hex colors via f_colorz()
-  df_kmd_vs_nm[, color := f_colorz(zz, palname = palname, ...)]
-
-  # build ggplot; color is already hex, so use identity scale without legend
-  p <- ggplot2::ggplot(df_kmd_vs_nm,
-                       ggplot2::aes(x = nm, y = kmd, color = color)) +
-    ggplot2::geom_point(size = size_dots) +
-    ggplot2::scale_color_identity(guide = "none") +
-    ggplot2::labs(
-      x = "Nominal Mass (Da)",
-      y = "Kendrick Mass Defect (KMD)",
-      title = "Kendrick Mass Defect Plot"
-    ) +
-    ggplot2::theme_minimal() +
-    ggplot2::theme(
-      axis.text  = ggplot2::element_text(size = cex.axis),
-      axis.title = ggplot2::element_text(size = cex.lab)
-    )
-
-  if (isTRUE(logo)) {
-    p <- p + ggplot2::labs(caption = "UltraMassExplorer")
+  if (isTRUE(tf)) {
+    if (any(mfd_plot$zz <= 0))
+      stop("Log transform requires positive z values.")
+    mfd_plot[, zz := log10(zz)]
   }
 
-  if (isTRUE(plotly)) {
-    p <- plotly::ggplotly(p)
-  }
+  # -------------------- Base plot ------------------------------
+  p <- ggplot2::ggplot(
+    mfd_plot,
+    ggplot2::aes(x = nm, y = kmd, colour = zz)
+  ) +
+    ggplot2::geom_point()
+
+  # -------------------- Delegate semantics ---------------------
+  p <- uplot_wrapper(
+    p,
+    title      = "Kendrick plot",
+    map_labels = .aes_map,
+    size_dots  = size_dots,
+    fun_label = deparse(substitute(fun)),
+    ...
+  )
 
   return(p)
 }

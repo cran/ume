@@ -2,7 +2,7 @@
 #'
 #' @title Average Relative Intensity per Sample
 #' @name uplot_ri_vs_sample
-#' @family plots
+#' @family uplots
 #'
 #' @description
 #' Creates a bar plot showing the **median relative intensity** (default: `norm_int`)

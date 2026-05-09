@@ -37,7 +37,7 @@ High Iterr values represent higher contribution of terrestrial material (i.e. hi
 of peaks that correlate positively with delta13C) while low values represent less terrestrial
 material (i.e. higher contribution of peaks that correlate negatively with delta13C).
 Iterr / Iterr2 are calculated from a peak magnitude ratio of 50 or 5 POS and NEG formulas, respectively:
-sum(POS) / (sum(POS) + sum(NEG))
+sum(terr) / (sum(terr) + sum(marine))
 Therefore Iterr / Iterr2 range between 1 and 0. It should be noted that absolute values strongly depend
 on factors such as type of solid phase extraction, ionization method, instrument settings etc.
 Therefore values can only be interpreted as relative changes.
@@ -95,5 +95,12 @@ calc_iterr(
   grp = "file_id"
 )
 }
+\references{
+Medeiros P.M., Seidel M., Niggemann J., Spencer R.G.M., Hernes P.J.,
+Yager P.L., Miller W.L., Dittmar T., Hansell D.A. (2016).
+A novel molecular approach for tracing terrigenous dissolved organic matter
+into the deep ocean. \emph{Global Biogeochemical Cycles}, \strong{30}, 689-699.
+\doi{10.1002/2015gb005320}
+}
 \concept{index calculations}
-\keyword{misc}
+\keyword{indeces}

@@ -5,56 +5,67 @@
 \title{Kendrick Mass Defect (KMD) vs. Nominal Mass Plot}
 \usage{
 uplot_kmd(
-  df,
+  mfd,
   z_var = "norm_int",
+  fun = median,
   palname = "redblue",
-  size_dots = 0.5,
-  col_bar = TRUE,
   tf = FALSE,
-  logo = TRUE,
-  cex.axis = 12,
-  cex.lab = 15,
-  plotly = FALSE,
+  size_dots = 1,
   ...
 )
 }
 \arguments{
-\item{df}{A \code{data.table} or \code{data.frame} containing columns:
-\itemize{
-\item \code{nm}  (nominal mass)
-\item \code{kmd} (Kendrick mass defect)
-\item the color variable given in \code{z_var}.
-}}
+\item{mfd}{data.table with molecular formula data as derived from
+\code{ume::assign_formulas}. Column names of elements/isotopes must match names in
+the \code{isotope} column of \code{ume::masses}; values are integers representing
+counts per formula.}
 
-\item{z_var}{Character. Name of the column used for color mapping.}
+\item{z_var}{Character. Column name for variable used for color-coding. Content of column should be numeric.}
 
-\item{palname}{Character. Palette name passed to \code{f_colorz()}.}
+\item{fun}{Function used to aggregate \code{z_var} for identical combinations.
+Default is \code{median}.}
 
-\item{size_dots}{Numeric. Point size.}
+\item{palname}{Character. Name of the palette. Available palettes:
+\code{"black"}, \code{"redblue"}, \code{"ratios"}, \code{"rainbow"}, \code{"awi"},
+\code{"viridis"}, \code{"inferno"}, \code{"terrain.colors"}, \code{"gray"}.}
 
-\item{col_bar}{Logical. (Reserved for future use; currently ignored.)}
+\item{tf}{Logical. If \code{TRUE}, applies a transformation to the color scale (default is \code{FALSE}).}
 
-\item{tf}{Logical. (Reserved for future use; currently passed to \code{f_colorz()} via \code{...} if desired.)}
-
-\item{logo}{Logical. If TRUE, adds a UME caption.}
-
-\item{cex.axis}{Numeric. Axis text size.}
-
-\item{cex.lab}{Numeric. Axis label size.}
-
-\item{plotly}{Logical. If TRUE, return interactive plotly object.}
+\item{size_dots}{Numeric. Size of the dots in the plot (default = 0.5).}
 
 \item{...}{
-  Arguments passed on to \code{\link[=f_colorz]{f_colorz}}
+  Arguments passed on to \code{\link[=uplot_wrapper]{uplot_wrapper}}
   \describe{
-    \item{\code{z}}{Numeric vector. Values whose colors should be computed.}
-    \item{\code{col_num}}{Integer. Number of colors in the palette (default: \code{100}).}
-    \item{\code{verbose}}{logical; if \code{TRUE}, show progress messages.}
+    \item{\code{title}}{Optional character string. Plot title. Set \code{title_show = FALSE}
+to suppress the title entirely.}
+    \item{\code{title_show}}{Logical. Display the plot title? Default: \code{TRUE}.}
+    \item{\code{title_size}}{Numeric. Font size of the title (points).}
+    \item{\code{ume_logo}}{Logical. Add the UME package logo? Default: \code{TRUE}.}
+    \item{\code{ume_label}}{Logical. Add the vertical UME branding label?
+Default: \code{TRUE}.}
+    \item{\code{map_labels}}{A list specifying which variables should get mapped to
+human-readable labels using \code{uplots_map_labels()}. Expected elements:
+\code{x}, \code{y}, \code{colour}, \code{fill}, \code{size}. May be \code{NULL} to suppress mapping.}
+    \item{\code{p}}{A ggplot object created by a uplot_* function.}
+    \item{\code{col_bar}}{Logical. Show colour bar?}
+    \item{\code{colour_scale}}{Character. Controls how the colour aesthetic is handled.
+One of:
+\itemize{
+\item \code{"auto"} (default): Automatically chooses a continuous scale for numeric
+variables and a discrete scale for categorical variables.
+\item \code{"continuous"}: Forces a continuous colour scale.
+\item \code{"discrete"}: Forces a discrete colour scale.
+\item \code{"none"}: Do not modify the colour scale.
+}}
+    \item{\code{x_npc_logo,y_npc_logo}}{NPC coordinates for logo placement.}
+    \item{\code{x_npc_label,y_npc_label}}{NPC coordinates for label placement.}
+    \item{\code{interactive}}{Logical. Return plotly object?}
+    \item{\code{plotly}}{Logical. If TRUE, return interactive plotly object.}
+    \item{\code{text_size}}{Numeric font size (in points).}
   }}
 }
 \value{
-A \code{ggplot} object (or a \code{plotly} object if \code{plotly = TRUE})
-showing KMD vs nominal mass.
+A ggplot or plotly object.
 }
 \description{
 This function generates a scatter plot of Kendrick Mass Defect (KMD) versus
@@ -66,7 +77,7 @@ object.
 Kendrick Mass Defect (KMD) vs. Nominal Mass Plot
 }
 \examples{
-uplot_kmd(mf_data_demo, z_var = "norm_int", plotly = TRUE)
+uplot_kmd(mf_data_demo, z_var = "norm_int")
 
 }
 \references{
@@ -80,11 +91,35 @@ broadband mass spectra. \emph{Analytical Chemistry}, \strong{73}, 4676–4681.
 \doi{10.1021/ac010560w}
 }
 \seealso{
-Other plots: 
+Other uplots: 
 \code{\link{uplot_cluster}()},
 \code{\link{uplot_cvm}()},
 \code{\link{uplot_dbe_minus_o_freq}()},
 \code{\link{uplot_dbe_vs_c}()},
+\code{\link{uplot_dbe_vs_ma}()},
+\code{\link{uplot_dbe_vs_o}()},
+\code{\link{uplot_freq_ma}()},
+\code{\link{uplot_freq_vs_ppm}()},
+\code{\link{uplot_hc_vs_m}()},
+\code{\link{uplot_heteroatoms}()},
+\code{\link{uplot_isotope_precision}()},
+\code{\link{uplot_lcms}()},
+\code{\link{uplot_ma_vs_mz}()},
+\code{\link{uplot_ms}()},
+\code{\link{uplot_n_mf_per_sample}()},
+\code{\link{uplot_pca}()},
+\code{\link{uplot_ratios}()},
+\code{\link{uplot_reproducibility}()},
+\code{\link{uplot_ri_vs_sample}()},
+\code{\link{uplot_vk}()}
+
+Other uplots: 
+\code{\link{uplot_cluster}()},
+\code{\link{uplot_cvm}()},
+\code{\link{uplot_dbe_minus_o_freq}()},
+\code{\link{uplot_dbe_vs_c}()},
+\code{\link{uplot_dbe_vs_ma}()},
+\code{\link{uplot_dbe_vs_o}()},
 \code{\link{uplot_freq_ma}()},
 \code{\link{uplot_freq_vs_ppm}()},
 \code{\link{uplot_hc_vs_m}()},
@@ -100,4 +135,4 @@ Other plots:
 \code{\link{uplot_ri_vs_sample}()},
 \code{\link{uplot_vk}()}
 }
-\concept{plots}
+\concept{uplots}
