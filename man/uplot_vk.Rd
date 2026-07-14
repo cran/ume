@@ -7,6 +7,7 @@
 uplot_vk(
   mfd,
   z_var = "norm_int",
+  title = "Van Krevelen Diagram",
   projection = TRUE,
   palname = "viridis",
   median_vK = TRUE,
@@ -25,6 +26,8 @@ the \code{isotope} column of \code{ume::masses}; values are integers representin
 counts per formula.}
 
 \item{z_var}{Character. Column name for variable used for color-coding. Content of column should be numeric.}
+
+\item{title}{Character. Plot title. Default \code{"Van Krevelen Diagram"}.}
 
 \item{projection}{If TRUE, median z-values per (oc, hc) are used.}
 
@@ -45,7 +48,7 @@ counts per formula.}
 \item{tf}{Logical. If \code{TRUE}, applies a transformation to the color scale (default is \code{FALSE}).}
 
 \item{...}{
-  Arguments passed on to \code{\link[=f_colorz]{f_colorz}}
+  Arguments passed on to \code{\link{f_colorz}}
   \describe{
     \item{\code{z}}{Numeric vector. Values whose colors should be computed.}
     \item{\code{col_num}}{Integer. Number of colors in the palette (default: \code{100}).}
@@ -61,27 +64,34 @@ Creates a Van Krevelen diagram (H/C vs O/C).
 \details{
 Plot Van Krevelen Diagram
 }
+\examples{
+uplot_vk(mf_data_demo, z_var = "norm_int")
+
+# Custom title, e.g. used internally by uplot_ratios()
+uplot_vk(mf_data_demo, z_var = "norm_int", title = "Custom VK title")
+
+}
 \seealso{
-Other uplots: 
-\code{\link{uplot_cluster}()},
-\code{\link{uplot_cvm}()},
-\code{\link{uplot_dbe_minus_o_freq}()},
-\code{\link{uplot_dbe_vs_c}()},
-\code{\link{uplot_dbe_vs_ma}()},
-\code{\link{uplot_dbe_vs_o}()},
-\code{\link{uplot_freq_ma}()},
-\code{\link{uplot_freq_vs_ppm}()},
-\code{\link{uplot_hc_vs_m}()},
-\code{\link{uplot_heteroatoms}()},
-\code{\link{uplot_isotope_precision}()},
-\code{\link{uplot_kmd}()},
-\code{\link{uplot_lcms}()},
-\code{\link{uplot_ma_vs_mz}()},
-\code{\link{uplot_ms}()},
-\code{\link{uplot_n_mf_per_sample}()},
-\code{\link{uplot_pca}()},
-\code{\link{uplot_ratios}()},
-\code{\link{uplot_reproducibility}()},
-\code{\link{uplot_ri_vs_sample}()}
+Other uplots:
+\code{\link[=uplot_cluster]{uplot_cluster()}},
+\code{\link[=uplot_cvm]{uplot_cvm()}},
+\code{\link[=uplot_dbe_minus_o_freq]{uplot_dbe_minus_o_freq()}},
+\code{\link[=uplot_dbe_vs_c]{uplot_dbe_vs_c()}},
+\code{\link[=uplot_dbe_vs_ma]{uplot_dbe_vs_ma()}},
+\code{\link[=uplot_dbe_vs_o]{uplot_dbe_vs_o()}},
+\code{\link[=uplot_freq_ma]{uplot_freq_ma()}},
+\code{\link[=uplot_freq_vs_ppm]{uplot_freq_vs_ppm()}},
+\code{\link[=uplot_hc_vs_m]{uplot_hc_vs_m()}},
+\code{\link[=uplot_heteroatoms]{uplot_heteroatoms()}},
+\code{\link[=uplot_isotope_precision]{uplot_isotope_precision()}},
+\code{\link[=uplot_kmd]{uplot_kmd()}},
+\code{\link[=uplot_lcms]{uplot_lcms()}},
+\code{\link[=uplot_ma_vs_mz]{uplot_ma_vs_mz()}},
+\code{\link[=uplot_ms]{uplot_ms()}},
+\code{\link[=uplot_n_mf_per_sample]{uplot_n_mf_per_sample()}},
+\code{\link[=uplot_pca]{uplot_pca()}},
+\code{\link[=uplot_ratios]{uplot_ratios()}},
+\code{\link[=uplot_reproducibility]{uplot_reproducibility()}},
+\code{\link[=uplot_ri_vs_sample]{uplot_ri_vs_sample()}}
 }
 \concept{uplots}

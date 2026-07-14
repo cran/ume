@@ -55,24 +55,24 @@ A thermodynamic analysis. \emph{Geochimica et Cosmochimica Acta}, \strong{75}, 2
 \doi{10.1016/j.gca.2011.01.020}
 }
 \seealso{
-Other Formula assignment: 
-\code{\link{add_known_mf}()},
-\code{\link{check_formula_library}()},
-\code{\link{eval_isotopes}()},
-\code{\link{ume_assign_formulas}()}
+Other Formula assignment:
+\code{\link[=add_known_mf]{add_known_mf()}},
+\code{\link[=check_formula_library]{check_formula_library()}},
+\code{\link[=eval_isotopes]{eval_isotopes()}},
+\code{\link[=ume_assign_formulas]{ume_assign_formulas()}}
 
-Other calculations: 
-\code{\link{calc_data_summary}()},
-\code{\link{calc_dbe}()},
-\code{\link{calc_exact_mass}()},
-\code{\link{calc_ideg}()},
-\code{\link{calc_ma}()},
-\code{\link{calc_neutral_mass}()},
-\code{\link{calc_nm}()},
-\code{\link{calc_norm_int}()},
-\code{\link{calc_number_assignment}()},
-\code{\link{calc_number_occurrence}()},
-\code{\link{calc_recalibrate_ms}()}
+Other calculations:
+\code{\link[=calc_data_summary]{calc_data_summary()}},
+\code{\link[=calc_dbe]{calc_dbe()}},
+\code{\link[=calc_exact_mass]{calc_exact_mass()}},
+\code{\link[=calc_ideg]{calc_ideg()}},
+\code{\link[=calc_ma]{calc_ma()}},
+\code{\link[=calc_neutral_mass]{calc_neutral_mass()}},
+\code{\link[=calc_nm]{calc_nm()}},
+\code{\link[=calc_norm_int]{calc_norm_int()}},
+\code{\link[=calc_number_assignment]{calc_number_assignment()}},
+\code{\link[=calc_number_occurrence]{calc_number_occurrence()}},
+\code{\link[=calc_recalibrate_ms]{calc_recalibrate_ms()}}
 }
 \author{
 Boris P. Koch

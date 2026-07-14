@@ -5,7 +5,6 @@ on.exit(options(old_opts), add = TRUE)
 ## ----install, eval=TRUE, echo=FALSE, warning=FALSE, message=FALSE-------------
 
 library(ume)
-library(pander)
 #library(formatR)
 
 # knitr::opts_chunk$set(
@@ -28,15 +27,15 @@ library(pander)
 # # lib <- download_library("lib_05.rds", dest = paste0(dirname(getwd()), "/lib_05.rds"))
 # 
 
-## ----example_short1, eval = F, warning=FALSE----------------------------------
+## ----example_short1, eval = FALSE, warning=FALSE------------------------------
 # 
 #   mfd <- ume_assign_formulas(pl = peaklist_demo,
 #                              formula_library = lib,
 #                              pol = "neg",
 #                              ma_dev = 0.5,
-#                              remove_isotopes = T)
+#                              remove_isotopes = TRUE)
 
-## ----example_short2, eval = F, warning=FALSE----------------------------------
+## ----example_short2, eval = FALSE, warning=FALSE------------------------------
 # 
 #   mfd_filt <- ume_filter_formulas(
 #     mfd = mfd,
@@ -53,7 +52,7 @@ library(pander)
 #     mz_min = 150, mz_max = 650
 #     )
 
-## ----function_arguments, eval = F, warning = F, echo = F----------------------
+## ----function_arguments, eval = FALSE, warning = FALSE, echo = FALSE----------
 #   args(ume::filter_mf_data)
 #   args(ume::filter_int)
 # 
@@ -61,7 +60,7 @@ library(pander)
 #   help(ume_filter_formulas)
 # 
 
-## ----example_long, eval = F, echo = TRUE--------------------------------------
+## ----example_long, eval = FALSE, echo = TRUE----------------------------------
 # # Step 1: Assign formulas (checks the peaklist format and calculates neutral masses and mass accuracy)
 #   # calc_neutral_mass() and calc_ma_abs()
 #   mfd <- assign_formulas(pl = ume::peaklist_demo, formula_library = ume::lib_demo,
@@ -104,7 +103,7 @@ library(pander)
 # 
 # # Alternative using pipe operator:
 #   mf_data_demo |>
-#     eval_isotopes(remove_isotopes = T) |>
+#     eval_isotopes(remove_isotopes = TRUE) |>
 #     calc_eval_params() |>
 #     add_known_mf() |>
 #     order_columns()
@@ -114,8 +113,8 @@ library(pander)
 # 
 # # Mass spectrum
 #   uplot_ms(pl = ume::peaklist_demo, label = "file",
-#            plotly = T,
-#            logo = F)
+#            plotly = TRUE,
+#            logo = FALSE)
 # 
 # # Multivariate statistics
 #   # Multi-dimensional scaling:
@@ -139,14 +138,14 @@ library(pander)
 # # Precision isotope abundance
 #   uplot_isotope_precision(mfd = ume::mf_data_demo,
 #                           z_var = "nsp_tot",
-#                           tf = F,
-#                           interactive = T, logo = T)
+#                           tf = FALSE,
+#                           interactive = TRUE, logo = TRUE)
 # 
 # # Carbon versus mass
 #   uplot_cvm(mfd = mf_data_demo, z_var = "co_tot", interactive = TRUE)
 # 
 
-## ----eval = F, warning=FALSE--------------------------------------------------
+## ----eval = FALSE, warning=FALSE----------------------------------------------
 # output_recal <- calc_recalibrate_ms(
 #   pl = peaklist_demo[file != "Blank"],
 #   calibr_list = "marine_dom",
@@ -185,15 +184,15 @@ library(pander)
 # 
 
 ## ----example_peaklist, results = "asis", warning=FALSE, echo = FALSE----------
-  pander::pandoc.table(peaklist_demo[1:3], digits = 8)
+  knitr::kable(peaklist_demo[1:3], digits = 8)
 
 ## ----results = "asis", echo = FALSE-------------------------------------------
 cols <- names(masses)[!names(masses) %in% c("valence2")]
-pander::pandoc.table(masses[1:3, ..cols], digits = 8)
+knitr::kable(masses[1:3, ..cols], digits = 8)
 
 ## ----results = "asis", echo = FALSE-------------------------------------------
 
-pander::pandoc.table(ume::lib_demo[1:3], digits = 10)
+knitr::kable(ume::lib_demo[1:3], digits = 10)
 
 
 ## ----custom_library,eval = FALSE----------------------------------------------
@@ -243,7 +242,7 @@ pander::pandoc.table(ume::lib_demo[1:3], digits = 10)
 # # Table to formula
 # dt <- convert_molecular_formula_to_data_table(mf = c("C2[13C]H4", "C2H5OH", "C2H6O"))
 # 
-# convert_data_table_to_molecular_formulas(mfd = dt, isotope_formulas = T)
+# convert_data_table_to_molecular_formulas(mfd = dt, isotope_formulas = TRUE)
 # 
 
 ## ----isotope_expansion, eval=TRUE---------------------------------------------
@@ -255,6 +254,11 @@ create_isotope_expanded_table("C2H6O", elements = c("C", "O"))
 
 calc_isotope_pattern("C2H6O", rel_threshold = 0.01)
 
+
+## ----eval = FALSE-------------------------------------------------------------
+# 
+# vignette("ume")
+# 
 
 ## ----installation, eval=FALSE-------------------------------------------------
 # 

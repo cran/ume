@@ -11,7 +11,7 @@
 #'
 #' @inheritParams main_docu
 #'
-#' @param df A data.table containing at least columns:
+#' @param mfd A data.table containing at least columns:
 #'        `mf`, `oc`, `hc`, grouping variable `grp`, and intensity column `int_col`.
 #' @param upper,lower Ratio filtering limits (default 90 / -90)
 #' @param grp Column defining sample/control grouping
@@ -19,8 +19,7 @@
 #' @param control Character: control group name
 #' @param sample Character: sample group name
 #' @param uniques Logical: highlight uniquely present formulas
-#' @param conservative Logical: stricter uniqueness definition
-#' @param palname Color palette for projection
+#' @param palname Color palette for the Van Krevelen projection
 #' @param distrib Logical: include ratio distribution plot
 #' @param main Optional main title
 #'
@@ -29,20 +28,22 @@
 #'   - `plot_ratio_vk`
 #'   - `plot_ratio_distr`
 #'
-# @examples
-# out <- uplot_ratios(
-#   df = mf_data_demo,
-#   grp = "file",
-#   control = "Nsea_a",
-#   sample  = "Fjord 01a"
-# )
+#' @examples
+#' out <- uplot_ratios(
+#'   mfd     = mf_data_demo,
+#'   grp     = "file",
+#'   control = "Nsea_a",
+#'   sample  = "Fjord 01a"
+#' )
+#' out$plot_ratio_vk
+#' out$plot_ratio_distr
 #'
 #' @import data.table
 #' @import ggplot2
 #' @importFrom plotly ggplotly
 #'
 #' @export
-uplot_ratios <- function(df,
+uplot_ratios <- function(mfd,
                          upper = 90,
                          lower = -90,
                          grp = "file_id",
@@ -50,7 +51,6 @@ uplot_ratios <- function(df,
                          control,
                          sample,
                          uniques = FALSE,
-                         conservative = FALSE,
                          palname = "ratios",
                          distrib = TRUE,
                          main = NA,
@@ -59,27 +59,27 @@ uplot_ratios <- function(df,
   ratio <- int_sample <- int_control <- idx <- NULL
   n_sample <- n_control <- is_unique_sample <- is_unique_control <- NULL
 
-  df <- as.data.table(df)
+  mfd <- as.data.table(mfd)
 
   #-----------------------------
   # 1. Input validation
   #-----------------------------
   required_cols <- c("mf", "oc", "hc", int_col, grp)
-  missing_cols <- setdiff(required_cols, names(df))
+  missing_cols <- setdiff(required_cols, names(mfd))
   if (length(missing_cols) > 0) {
     stop("Missing required columns: ", paste(missing_cols, collapse = ", "))
   }
 
-  if (!control %in% df[[grp]])
+  if (!control %in% mfd[[grp]])
     stop("Control group '", control, "' not found in ", grp)
 
-  if (!sample %in% df[[grp]])
+  if (!sample %in% mfd[[grp]])
     stop("Sample group '", sample, "' not found in ", grp)
 
   #-----------------------------
   # 2. Pivot to sample/control table
   #-----------------------------
-  df2 <- df[get(grp) %in% c(control, sample)]
+  df2 <- mfd[get(grp) %in% c(control, sample)]
 
   dfm <- dcast(
     df2,
@@ -89,7 +89,6 @@ uplot_ratios <- function(df,
     fill = 0
   )
 
-  # SAFELY rename only the last two columns
   setnames(dfm,
            old = names(dfm)[(ncol(dfm)-1):ncol(dfm)],
            new = c("int_control", "int_sample"))
@@ -112,7 +111,7 @@ uplot_ratios <- function(df,
   if (uniques) {
 
     df_count <- dcast(
-      df,
+      mfd,
       mf + oc + hc ~ get(grp),
       value.var = int_col,
       fun.aggregate = length,
@@ -144,14 +143,14 @@ uplot_ratios <- function(df,
       theme_bw(base_size = 14)
   }
 
-
   #-----------------------------
   # 6. Van Krevelen projection
   #-----------------------------
   plot_ratio_vk <- uplot_vk(
-    mfd   = dfm,
-    z_var = "ratio",
-    main  = main,
+    mfd     = dfm,
+    z_var   = "ratio",
+    title   = main,
+    palname = palname,
     ...
   )
 
@@ -171,9 +170,8 @@ uplot_ratios <- function(df,
       )
   }
 
-
   #-----------------------------
-  # 8. Return results
+  # 7. Return results
   #-----------------------------
   return(list(
     ratio_table      = dfm,

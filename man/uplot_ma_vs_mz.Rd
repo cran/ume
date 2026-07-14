@@ -4,7 +4,7 @@
 \alias{uplot_ma_vs_mz}
 \title{Plot Mass Accuracy vs m/z}
 \usage{
-uplot_ma_vs_mz(mfd, ma_col = "ppm", logo = FALSE, plotly = FALSE, ...)
+uplot_ma_vs_mz(mfd, ma_col = "ppm", plotly = FALSE, ...)
 }
 \arguments{
 \item{mfd}{data.table with molecular formula data as derived from
@@ -14,50 +14,78 @@ counts per formula.}
 
 \item{ma_col}{Character. Column containing mass accuracy (ppm).}
 
-\item{logo}{Logical. If TRUE, adds a UME caption.}
-
 \item{plotly}{Logical. If TRUE, return interactive plotly object.}
 
-\item{...}{Additional arguments passed to methods.}
+\item{...}{
+  Arguments passed on to \code{\link{uplot_wrapper}}
+  \describe{
+    \item{\code{title}}{Optional character string. Plot title. Set \code{title_show = FALSE}
+to suppress the title entirely.}
+    \item{\code{title_show}}{Logical. Display the plot title? Default: \code{TRUE}.}
+    \item{\code{title_size}}{Numeric. Font size of the title (points).}
+    \item{\code{ume_logo}}{Logical. Add the UME package logo? Default: \code{TRUE}.}
+    \item{\code{ume_label}}{Logical. Add the vertical UME branding label?
+Default: \code{TRUE}.}
+    \item{\code{map_labels}}{A list specifying which variables should get mapped to
+human-readable labels using \code{uplots_map_labels()}. Expected elements:
+\code{x}, \code{y}, \code{colour}, \code{fill}, \code{size}. May be \code{NULL} to suppress mapping.}
+    \item{\code{p}}{A ggplot object created by a uplot_* function.}
+    \item{\code{palname}}{Colour palette name passed to f_colorz().}
+    \item{\code{col_bar}}{Logical. Show colour bar?}
+    \item{\code{colour_scale}}{Character. Controls how the colour aesthetic is handled.
+One of:
+\itemize{
+\item \code{"auto"} (default): Automatically chooses a continuous scale for numeric
+variables and a discrete scale for categorical variables.
+\item \code{"continuous"}: Forces a continuous colour scale.
+\item \code{"discrete"}: Forces a discrete colour scale.
+\item \code{"none"}: Do not modify the colour scale.
+}}
+    \item{\code{x_npc_logo,y_npc_logo}}{NPC coordinates for logo placement.}
+    \item{\code{x_npc_label,y_npc_label}}{NPC coordinates for label placement.}
+    \item{\code{x_label_angle}}{Controls the orientation of labels on a discrete
+x-axis. Use \code{"auto"} to choose the angle based on the number and length
+of labels, or supply a numeric angle between 0 and 90 degrees.
+Default is \code{"auto"}.}
+    \item{\code{interactive}}{Logical. Return plotly object?}
+    \item{\code{size_dots}}{Numeric. Size of the dots in the plot (default = 0.5).}
+    \item{\code{text_size}}{Numeric font size (in points).}
+  }}
 }
 \value{
 A ggplot or plotly object.
 }
 \description{
 Generates a UME-style scatter plot showing mass accuracy (\code{ppm})
-versus mass-to-charge ratio (\code{m/z}).
-
-Summary statistics (median, 2.5\% and 97.5\% quantiles) are displayed
-as horizontal reference lines and an annotation panel.
-
-The plot is returned as a \strong{ggplot2 object} by default, with optional
-\strong{plotly} conversion for interactivity.
+versus mass-to-charge ratio (\code{m/z}). Summary statistics (median, 2.5\%
+and 97.5\% quantiles) are displayed as horizontal reference lines and
+an annotation panel.
 }
 \examples{
 uplot_ma_vs_mz(mf_data_demo, ma_col = "ppm")
 
 }
 \seealso{
-Other uplots: 
-\code{\link{uplot_cluster}()},
-\code{\link{uplot_cvm}()},
-\code{\link{uplot_dbe_minus_o_freq}()},
-\code{\link{uplot_dbe_vs_c}()},
-\code{\link{uplot_dbe_vs_ma}()},
-\code{\link{uplot_dbe_vs_o}()},
-\code{\link{uplot_freq_ma}()},
-\code{\link{uplot_freq_vs_ppm}()},
-\code{\link{uplot_hc_vs_m}()},
-\code{\link{uplot_heteroatoms}()},
-\code{\link{uplot_isotope_precision}()},
-\code{\link{uplot_kmd}()},
-\code{\link{uplot_lcms}()},
-\code{\link{uplot_ms}()},
-\code{\link{uplot_n_mf_per_sample}()},
-\code{\link{uplot_pca}()},
-\code{\link{uplot_ratios}()},
-\code{\link{uplot_reproducibility}()},
-\code{\link{uplot_ri_vs_sample}()},
-\code{\link{uplot_vk}()}
+Other uplots:
+\code{\link[=uplot_cluster]{uplot_cluster()}},
+\code{\link[=uplot_cvm]{uplot_cvm()}},
+\code{\link[=uplot_dbe_minus_o_freq]{uplot_dbe_minus_o_freq()}},
+\code{\link[=uplot_dbe_vs_c]{uplot_dbe_vs_c()}},
+\code{\link[=uplot_dbe_vs_ma]{uplot_dbe_vs_ma()}},
+\code{\link[=uplot_dbe_vs_o]{uplot_dbe_vs_o()}},
+\code{\link[=uplot_freq_ma]{uplot_freq_ma()}},
+\code{\link[=uplot_freq_vs_ppm]{uplot_freq_vs_ppm()}},
+\code{\link[=uplot_hc_vs_m]{uplot_hc_vs_m()}},
+\code{\link[=uplot_heteroatoms]{uplot_heteroatoms()}},
+\code{\link[=uplot_isotope_precision]{uplot_isotope_precision()}},
+\code{\link[=uplot_kmd]{uplot_kmd()}},
+\code{\link[=uplot_lcms]{uplot_lcms()}},
+\code{\link[=uplot_ms]{uplot_ms()}},
+\code{\link[=uplot_n_mf_per_sample]{uplot_n_mf_per_sample()}},
+\code{\link[=uplot_pca]{uplot_pca()}},
+\code{\link[=uplot_ratios]{uplot_ratios()}},
+\code{\link[=uplot_reproducibility]{uplot_reproducibility()}},
+\code{\link[=uplot_ri_vs_sample]{uplot_ri_vs_sample()}},
+\code{\link[=uplot_vk]{uplot_vk()}}
 }
 \concept{uplots}

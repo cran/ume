@@ -32,7 +32,69 @@
 #'   intermediate calculations.
 #' @param mass_digits Integer. Number of decimal places used to merge nearly
 #'   identical masses during intermediate calculations.
+
+#' @section Mathematical background:
 #'
+#' The theoretical isotope pattern is calculated from the natural isotope
+#' abundances of all elements present in a molecular formula.
+#'
+#' For an element with \eqn{n} atoms and \eqn{k} naturally occurring isotopes,
+#' all possible isotope compositions are generated and their probabilities are
+#' calculated using the multinomial distribution:
+#'
+#' \deqn{
+#' P(x_1,\ldots,x_k)=
+#' \frac{n!}{x_1!x_2!\cdots x_k!}
+#' \prod_{i=1}^{k} p_i^{x_i}
+#' }
+#'
+#' where \eqn{x_i} is the number of atoms of isotope \eqn{i},
+#' \eqn{p_i} is its natural abundance, and
+#' \eqn{\sum x_i = n}.
+#'
+#' For elements with only two relevant isotopes (e.g. carbon,
+#' \eqn{^{12}C} and \eqn{^{13}C}), the multinomial distribution reduces to the
+#' binomial distribution:
+#'
+#' \deqn{
+#' P(m)=
+#' \binom{n}{m}
+#' p^m
+#' (1-p)^{n-m}
+#' }
+#'
+#' where \eqn{m} is the number of heavy isotopes.
+#'
+#' In this special case, the relative isotope abundances follow the
+#' coefficients of Pascal's triangle. For example, the carbon isotope pattern
+#' of butane (\eqn{C_4H_{10}}) can be represented as:
+#'
+#' \deqn{
+#' (^{12}C + ^{13}C)^4
+#' =
+#' 1 : 4 : 6 : 4 : 1
+#' }
+#'
+#' corresponding to the isotope peaks M, M+1, M+2, M+3 and M+4.
+#'
+#' Exact masses are calculated from the isotope composition and isotope
+#' patterns of individual elements are subsequently combined by convolution,
+#' yielding the theoretical isotope pattern of the complete molecular formula.
+#'
+#' The implementation therefore provides exact multinomial isotope
+#' distributions for all supported elements and molecular formulas.
+#'
+#' @references
+#' Yergey JA, Heller DN, Hansen G, Cotter RJ, Fenselau C (1983).
+#' "Isotopic distributions in mass spectra of large molecules".
+#' Analytical Chemistry, 55(2), 353--356.
+#' doi:10.1021/ac00252a730
+#'
+#' Valkenborg D, Mertens I, Lemiere F, Witters E, Burzykowski T (2012).
+#' "The isotopic distribution conundrum".
+#' Mass Spectrometry Reviews, 31(1), 96--109.
+#' doi:10.1002/mas.20339
+
 #' @return
 #' A `data.table` with one row per isotope peak and the following columns:
 #' \describe{
@@ -47,6 +109,7 @@
 #' }
 #'
 #' @examples
+#' calc_isotope_pattern("C4H10")
 #' calc_isotope_pattern("C2H6O")
 #' calc_isotope_pattern("FeC10H10", rel_threshold = 1e-4)
 #'

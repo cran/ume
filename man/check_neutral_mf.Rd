@@ -83,9 +83,9 @@ valid_mf <- check_neutral_mf(mf)[is_neutral_mf == TRUE, mf]
 
 }
 \seealso{
-Other molecular formula functions: 
-\code{\link{convert_data_table_to_molecular_formulas}()},
-\code{\link{convert_molecular_formula_to_data_table}()}
+Other molecular formula functions:
+\code{\link[=convert_data_table_to_molecular_formulas]{convert_data_table_to_molecular_formulas()}},
+\code{\link[=convert_molecular_formula_to_data_table]{convert_molecular_formula_to_data_table()}}
 }
 \concept{molecular formula functions}
 \keyword{chemistry}

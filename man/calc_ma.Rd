@@ -39,18 +39,18 @@ calc_ma(m = mf_data_demo$m, m_cal = mf_data_demo$m_cal)
 mf_data_demo[, .(m, m_cal, accuracy_in_ppm = calc_ma(m, m_cal))]
 }
 \seealso{
-Other calculations: 
-\code{\link{calc_data_summary}()},
-\code{\link{calc_dbe}()},
-\code{\link{calc_eval_params}()},
-\code{\link{calc_exact_mass}()},
-\code{\link{calc_ideg}()},
-\code{\link{calc_neutral_mass}()},
-\code{\link{calc_nm}()},
-\code{\link{calc_norm_int}()},
-\code{\link{calc_number_assignment}()},
-\code{\link{calc_number_occurrence}()},
-\code{\link{calc_recalibrate_ms}()}
+Other calculations:
+\code{\link[=calc_data_summary]{calc_data_summary()}},
+\code{\link[=calc_dbe]{calc_dbe()}},
+\code{\link[=calc_eval_params]{calc_eval_params()}},
+\code{\link[=calc_exact_mass]{calc_exact_mass()}},
+\code{\link[=calc_ideg]{calc_ideg()}},
+\code{\link[=calc_neutral_mass]{calc_neutral_mass()}},
+\code{\link[=calc_nm]{calc_nm()}},
+\code{\link[=calc_norm_int]{calc_norm_int()}},
+\code{\link[=calc_number_assignment]{calc_number_assignment()}},
+\code{\link[=calc_number_occurrence]{calc_number_occurrence()}},
+\code{\link[=calc_recalibrate_ms]{calc_recalibrate_ms()}}
 }
 \concept{calculations}
 \keyword{misc}

@@ -611,58 +611,125 @@ is_ume_peaklist <- function(x) {
 }
 
 
-#' Lookup Pretty Labels for Column Names (Internal)
+#' Lookup Pretty Labels for UME Variables (Internal)
 #'
 #' @title Internal helper: pretty label lookup
 #' @name .f_label
+#'
 #' @description
-#' Internal utility function to map a variable or column name to a more
-#' descriptive, human-readable label based on a lookup table.
+#' Internal utility function to translate a UME variable name or synonym
+#' into a human-readable label using `ume::ume_name_dictionary`.
 #'
-#' The lookup table must contain two columns:
-#'   * `name_pattern`    – Regular expressions to match column names
-#'   * `name_substitute` – Human-readable label returned when pattern matches
+#' The function supports:
 #'
-#' The function returns the first matching substitute label.
-#' If no pattern matches, the input `colname` is returned unchanged.
+#' \itemize{
+#'   \item canonical UME variable names,
+#'   \item external software synonyms,
+#'   \item and plotting aliases.
+#' }
 #'
-#' This function is not exported and is intended for use inside the `ume`
-#' package (e.g., for automatic axis labeling in plotting functions).
+#' Matching is performed using exact matching on the `label` column of
+#' `ume_name_dictionary`.
 #'
-#' @param colname Character string. Column name to be matched.
-#' @param lookup A `data.table` or `data.frame` with columns
-#'        `name_pattern` and `name_substitute`.
+#' If no match is found, the original `colname` is returned unchanged.
 #'
-#' @return A character string: either the substitute label or the original
-#'         `colname` if no pattern matches.
+#' This helper is mainly used internally for:
+#'
+#' \itemize{
+#'   \item automatic axis labels,
+#'   \item legend labels,
+#'   \item plot annotations,
+#'   \item and report generation.
+#' }
+#'
+#' @param colname Character string. Variable name or synonym.
+#'
+#' @param lookup A `data.table` or `data.frame` containing at least:
+#'
+#' \describe{
+#'   \item{label}{Variable synonym or alias}
+#'   \item{nice_label}{Human-readable label}
+#' }
+#'
+#' Default is `ume::ume_name_dictionary`.
+#'
+#' @return
+#' Character string containing either:
+#'
+#' \itemize{
+#'   \item the matched human-readable label, or
+#'   \item the original `colname` if no match exists.
+#' }
 #'
 #' @keywords internal
 
-.f_label <- function(colname, lookup = ume::nice_labels_dt) {
+.f_label <- function(
+    colname,
+    lookup = ume::ume_name_dictionary
+) {
 
-  if (is.null(lookup) ||
-      !all(c("name_pattern", "name_substitute") %in% names(lookup))) {
-    warning("Lookup table is missing or malformed. Returning colname unchanged.")
+  if (is.na(colname)) {
+    return(NA_character_)
+  }
+
+  if (is.null(lookup)) {
+    warning(
+      "Lookup table is missing. Returning original column name.",
+      call. = FALSE
+    )
     return(colname)
   }
 
-  if (is.na(colname)) return(NA_character_)
+  if (!data.table::is.data.table(lookup)) {
+    lookup <- data.table::as.data.table(lookup)
+  }
 
-  # Vectorised regex matching: pattern is a vector, colname is length 1
+  # Support old and new dictionary formats
+  pattern_col <- if ("name_pattern" %in% names(lookup)) {
+    "name_pattern"
+  } else if ("label" %in% names(lookup)) {
+    "label"
+  } else {
+    NA_character_
+  }
+
+  substitute_col <- if ("name_substitute" %in% names(lookup)) {
+    "name_substitute"
+  } else if ("nice_label" %in% names(lookup)) {
+    "nice_label"
+  } else {
+    NA_character_
+  }
+
+  if (is.na(pattern_col) || is.na(substitute_col)) {
+    warning(
+      "Lookup table is malformed. Returning original column name.",
+      call. = FALSE
+    )
+    return(colname)
+  }
+
   matches <- vapply(
-    lookup$name_pattern,
-    function(p) grepl(p, colname, perl = TRUE),
+    lookup[[pattern_col]],
+    function(p) {
+      if (is.na(p)) {
+        return(FALSE)
+      }
+      grepl(p, colname, perl = TRUE)
+    },
     logical(1)
   )
 
   if (any(matches)) {
-    return(lookup$name_substitute[which(matches)[1]])
+    return(lookup[[substitute_col]][which(matches)[1]])
   }
 
-  return(colname)
+  colname
 }
 
 #' @keywords internal
+
+
 is_ume_library <- function(x) inherits(x, "ume_library")
 
 #' @keywords internal
@@ -747,4 +814,82 @@ ume_library_name <- function(x) attr(x, "ume_library_name")
   if (is.symbol(x)) return(as.character(x))
   if (is.call(x))   return(as.character(x[[2]]))
   NULL
+}
+
+#' Build UME alias map from ume_name_dictionary
+#'
+#' @keywords internal
+#' @noRd
+.get_ume_alias_map <- function(
+    target = "all",
+    dictionary = ume::ume_name_dictionary
+) {
+
+  if (!data.table::is.data.table(dictionary)) {
+    dictionary <- data.table::as.data.table(dictionary)
+  }
+
+  requested_target <- target
+
+  ume_col <- if ("label" %in% names(dictionary)) {
+    "label"
+  } else if ("ume_name" %in% names(dictionary)) {
+    "ume_name"
+  } else if ("name_pattern" %in% names(dictionary)) {
+    "name_pattern"
+  } else {
+    stop("Dictionary must contain 'label', 'ume_name', or 'name_pattern'.",
+         call. = FALSE)
+  }
+
+  synonym_col <- if ("synonym_name" %in% names(dictionary)) {
+    "synonym_name"
+  } else {
+    ume_col
+  }
+
+  if ("target" %in% names(dictionary)) {
+    dictionary <- dictionary[
+      is.na(target) | target %in% c("all", requested_target)
+    ]
+  }
+
+  dictionary <- dictionary[
+    !is.na(get(ume_col)) &
+      !is.na(get(synonym_col))
+  ]
+
+  alias_map <- split(
+    dictionary[[synonym_col]],
+    dictionary[[ume_col]]
+  )
+
+  lapply(alias_map, unique)
+}
+
+.default_mfd_alias_map <- function() {
+  list(
+    file_id = c("file_id", "measurement_name"),
+    mz = c("mz", "peak_mz"),
+    mf = c("mf", "formula_string"),
+    m = c("m", "formula_mass", "peak_mass_deconvoluted"),
+    ppm = c("ppm", "formula_error_relative"),
+    nsp_type = c("nsp_type", "formula_class"),
+    kmd = c("kmd", "kmd_ch2"),
+    i_magnitude = c("i_magnitude", "peak_intensity"),
+    hc = c("hc", "formula_hc"),
+    oc = c("oc", "formula_oc"),
+    nc = c("nc", "formula_nc"),
+    sc = c("sc", "formula_sc"),
+    nosc = c("nosc", "formula_nosc"),
+    dbe = c("dbe", "formula_dbe"),
+    dbe_o = c("dbe_o", "formula_dbe_o")
+  )
+}
+
+.merge_alias_maps <- function(x, y) {
+  nms <- unique(c(names(x), names(y)))
+  out <- lapply(nms, function(nm) unique(c(x[[nm]], y[[nm]])))
+  names(out) <- nms
+  out
 }

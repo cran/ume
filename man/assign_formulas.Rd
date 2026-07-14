@@ -22,12 +22,13 @@ Leefmann et al. (2019). A standard library for marine dissolved organic matter i
 \item{verbose}{logical; if \code{TRUE}, show progress messages.}
 
 \item{...}{
-  Arguments passed on to \code{\link[=calc_ma_abs]{calc_ma_abs}}, \code{\link[=calc_neutral_mass]{calc_neutral_mass}}
+  Arguments passed on to \code{\link{calc_ma_abs}}, \code{\link{calc_neutral_mass}}
   \describe{
     \item{\code{m}}{Measured mass}
     \item{\code{ma_dev}}{Mass accuracy in +/- parts per million (ppm)}
-    \item{\code{mz}}{Numeric vector of m/z values (> 0).}
     \item{\code{pol}}{Character: \code{"neg"}, \code{"pos"}, or \code{"neutral"}.}
+    \item{\code{mz}}{String. Name of the column that contains mass-to-charge information
+(default: \code{"mz"}).}
   }}
 }
 \value{
@@ -72,7 +73,13 @@ based on mass accuracy thresholds. If 13C, 15N, or 34S isotope information
 is missing, additional columns are added to the output table.
 }
 \examples{
+
 # Example using demo data and demo peak list:
+
+\dontshow{
+old_threads <- data.table::setDTthreads(1)
+}
+
 assign_formulas(pl = peaklist_demo,
                 formula_library = ume::lib_demo,
                 pol = "neg",
@@ -82,6 +89,11 @@ assign_formulas(pl = peaklist_demo,
  # Example using a given mass and UME demo library:
  mfd <- assign_formulas(pl = 254.0426527, formula_library = ume::lib_demo,
  pol = "neutral", ma_dev = 0.5, verbose = TRUE)
+
+\dontshow{
+data.table::setDTthreads(old_threads)
+}
+
 }
 \author{
 Boris P. Koch

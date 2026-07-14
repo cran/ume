@@ -30,15 +30,16 @@ Leefmann, T., Frickenhaus, S., Koch, B.P., 2019. UltraMassExplorer: a browser-ba
 for the evaluation of high-resolution mass spectrometric data. Rapid Communications in Mass Spectrometry 33, 193-202.
 }
 \seealso{
-Other Formula assignment: 
-\code{\link{add_known_mf}()},
-\code{\link{calc_eval_params}()},
-\code{\link{eval_isotopes}()},
-\code{\link{ume_assign_formulas}()}
+Other Formula assignment:
+\code{\link[=add_known_mf]{add_known_mf()}},
+\code{\link[=calc_eval_params]{calc_eval_params()}},
+\code{\link[=eval_isotopes]{eval_isotopes()}},
+\code{\link[=ume_assign_formulas]{ume_assign_formulas()}}
 
-Other check ume objects: 
-\code{\link{as_peaklist}()},
-\code{\link{check_mfd}()}
+Other check ume objects:
+\code{\link[=as_mfd]{as_mfd()}},
+\code{\link[=as_peaklist]{as_peaklist()}},
+\code{\link[=check_mfd]{check_mfd()}}
 }
 \author{
 Boris P. Koch

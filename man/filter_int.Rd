@@ -19,7 +19,7 @@ counts per formula.}
 \item{verbose}{logical; if \code{TRUE}, show progress messages.}
 
 \item{...}{
-  Arguments passed on to \code{\link[=calc_norm_int]{calc_norm_int}}
+  Arguments passed on to \code{\link{calc_norm_int}}
   \describe{
     \item{\code{ms_id}}{Character; name of the column identifying individual spectra (default: \code{"file_id"}).}
     \item{\code{peak_id}}{Character; name of the column identifying unique peaks (default: \code{"peak_id"}).}
@@ -39,13 +39,13 @@ filter_int(mfd = calc_norm_int(mfd = mf_data_demo,
 normalization = "sum_rank", n_rank = 100), norm_int_min = 1)
 }
 \seealso{
-Other Formula subsetting: 
-\code{\link{filter_mass_accuracy}()},
-\code{\link{filter_mf_data}()},
-\code{\link{remove_blanks}()},
-\code{\link{subset_known_mf}()},
-\code{\link{ume_assign_formulas}()},
-\code{\link{ume_filter_formulas}()}
+Other Formula subsetting:
+\code{\link[=filter_mass_accuracy]{filter_mass_accuracy()}},
+\code{\link[=filter_mf_data]{filter_mf_data()}},
+\code{\link[=remove_blanks]{remove_blanks()}},
+\code{\link[=subset_known_mf]{subset_known_mf()}},
+\code{\link[=ume_assign_formulas]{ume_assign_formulas()}},
+\code{\link[=ume_filter_formulas]{ume_filter_formulas()}}
 }
 \concept{Formula subsetting}
 \keyword{misc}

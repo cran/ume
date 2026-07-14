@@ -37,13 +37,13 @@ categories of ume::known_mf. Based on presence / absence.
 subset_known_mf(category_list = c("marine_dom"), mfd = mf_data_demo, verbose = TRUE)
 }
 \seealso{
-Other Formula subsetting: 
-\code{\link{filter_int}()},
-\code{\link{filter_mass_accuracy}()},
-\code{\link{filter_mf_data}()},
-\code{\link{remove_blanks}()},
-\code{\link{ume_assign_formulas}()},
-\code{\link{ume_filter_formulas}()}
+Other Formula subsetting:
+\code{\link[=filter_int]{filter_int()}},
+\code{\link[=filter_mass_accuracy]{filter_mass_accuracy()}},
+\code{\link[=filter_mf_data]{filter_mf_data()}},
+\code{\link[=remove_blanks]{remove_blanks()}},
+\code{\link[=ume_assign_formulas]{ume_assign_formulas()}},
+\code{\link[=ume_filter_formulas]{ume_filter_formulas()}}
 }
 \concept{Formula subsetting}
 \keyword{misc}

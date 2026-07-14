@@ -56,10 +56,10 @@
 #' identifier (\code{peak_id}).
 #'
 #' @param hover_cols Character vector: variables to include in plotly tooltip.
-#'   Defaults to `c("dbe_o", "N")`. Uses `nice_labels_dt` for readability.
+#'   Defaults to `c("dbe_o", "N")`. Uses `ume_name_dictionary` for readability.
 #'
 #' @param logo Logical. If TRUE, adds a UME caption.
-#' @param nice_labels Logical. If true (default) axis/legend labels are generated from ume::nice_labels_dt.
+#' @param nice_labels Logical. If true (default) axis/legend labels are generated from ume::ume_name_dictionary.
 #' @param col_bar Logical. If `TRUE`, adds a color legend (default is `TRUE`).
 #' @param plotly Logical. If TRUE, return interactive plotly object.
 #' @param int_col Character. The name of the column that contains the intensity values

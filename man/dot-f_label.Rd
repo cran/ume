@@ -4,35 +4,55 @@
 \alias{.f_label}
 \title{Internal helper: pretty label lookup}
 \usage{
-.f_label(colname, lookup = ume::nice_labels_dt)
+.f_label(colname, lookup = ume::ume_name_dictionary)
 }
 \arguments{
-\item{colname}{Character string. Column name to be matched.}
+\item{colname}{Character string. Variable name or synonym.}
 
-\item{lookup}{A \code{data.table} or \code{data.frame} with columns
-\code{name_pattern} and \code{name_substitute}.}
+\item{lookup}{A \code{data.table} or \code{data.frame} containing at least:
+
+\describe{
+\item{label}{Variable synonym or alias}
+\item{nice_label}{Human-readable label}
+}
+
+Default is \code{ume::ume_name_dictionary}.}
 }
 \value{
-A character string: either the substitute label or the original
-\code{colname} if no pattern matches.
+Character string containing either:
+
+\itemize{
+\item the matched human-readable label, or
+\item the original \code{colname} if no match exists.
+}
 }
 \description{
-Internal utility function to map a variable or column name to a more
-descriptive, human-readable label based on a lookup table.
+Internal utility function to translate a UME variable name or synonym
+into a human-readable label using \code{ume::ume_name_dictionary}.
 
-The lookup table must contain two columns:
+The function supports:
+
 \itemize{
-\item \code{name_pattern}    – Regular expressions to match column names
-\item \code{name_substitute} – Human-readable label returned when pattern matches
+\item canonical UME variable names,
+\item external software synonyms,
+\item and plotting aliases.
 }
 
-The function returns the first matching substitute label.
-If no pattern matches, the input \code{colname} is returned unchanged.
+Matching is performed using exact matching on the \code{label} column of
+\code{ume_name_dictionary}.
 
-This function is not exported and is intended for use inside the \code{ume}
-package (e.g., for automatic axis labeling in plotting functions).
+If no match is found, the original \code{colname} is returned unchanged.
+
+This helper is mainly used internally for:
+
+\itemize{
+\item automatic axis labels,
+\item legend labels,
+\item plot annotations,
+\item and report generation.
+}
 }
 \details{
-Lookup Pretty Labels for Column Names (Internal)
+Lookup Pretty Labels for UME Variables (Internal)
 }
 \keyword{internal}

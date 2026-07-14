@@ -2,37 +2,52 @@
 % Please edit documentation in R/download_library.R
 \name{download_library}
 \alias{download_library}
-\title{Download and Load a UME Formula Library from Zenodo}
+\title{Download and Load a UME Formula Library}
 \usage{
 download_library(
   library = "lib_05.rds",
   doi = "10.5281/zenodo.17606457",
   dest = NULL,
-  overwrite = FALSE
+  overwrite = FALSE,
+  check_hash = TRUE,
+  stop_on_hash_mismatch = FALSE
 )
 }
 \arguments{
-\item{library}{Character. One of \code{"lib_02.rds"} or \code{"lib_05.rds"}.}
+\item{library}{Character. Name of the library file. Currently \code{"lib_02.rds"}
+or \code{"lib_05.rds"}.}
 
 \item{doi}{Character. Zenodo DOI.}
 
-\item{dest}{Optional file path where the library should be saved.
-If \code{NULL}, the library is \strong{loaded into memory only}.}
+\item{dest}{Character or \code{NULL}. Optional local file path. If provided, the
+library is saved there after explicit confirmation. If the file already
+exists, it is loaded directly.}
 
-\item{overwrite}{Logical. Redownload even if \code{dest} exists?}
+\item{overwrite}{Logical. If \code{TRUE}, an existing file at \code{dest} can be
+replaced after confirmation.}
+
+\item{check_hash}{Logical. Check SHA-256 hash for known libraries?}
+
+\item{stop_on_hash_mismatch}{Logical. If \code{TRUE}, a hash mismatch causes an
+error. If \code{FALSE}, only a warning is issued.}
 }
 \value{
-A \code{data.table} or \code{NULL} (in non-interactive mode).
+A \code{data.table} containing the formula library, or invisible \code{NULL}
+if no download is performed.
 }
 \description{
-Downloads one of the UME formula libraries from Zenodo \strong{only when explicitly
-called by the user}.
+Downloads and loads a UME formula library from Zenodo.
 
-Unlike earlier versions, this CRAN-compliant implementation:
+The function is designed to be CRAN-compliant:
+
 \itemize{
-\item \strong{never writes to the user's filespace unless \code{dest} is explicitly provided}
-\item \strong{does NOT create ~/.ume/} or any other default directory
-\item \strong{does NOT perform automatic caching}
-\item In non-interactive environments (CRAN checks), the function \strong{returns NULL}
+\item It does not write to the user's file system unless \code{dest} is explicitly
+provided.
+\item If \code{dest} is provided and the file already exists, it is loaded
+directly and not downloaded again.
+\item If \code{dest = NULL}, the library is downloaded to a temporary file and
+loaded into memory only.
+\item Downloads are only performed in interactive sessions.
+\item Existing local files can also be loaded in non-interactive sessions.
 }
 }

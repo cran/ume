@@ -48,11 +48,11 @@ molecular mass (\code{mass}), peak magnitude (\code{i_magnitude}), and a peak
 identifier (\code{peak_id}).}
 
 \item{hover_cols}{Character vector: variables to include in plotly tooltip.
-Defaults to \code{c("dbe_o", "N")}. Uses \code{nice_labels_dt} for readability.}
+Defaults to \code{c("dbe_o", "N")}. Uses \code{ume_name_dictionary} for readability.}
 
 \item{logo}{Logical. If TRUE, adds a UME caption.}
 
-\item{nice_labels}{Logical. If true (default) axis/legend labels are generated from ume::nice_labels_dt.}
+\item{nice_labels}{Logical. If true (default) axis/legend labels are generated from ume::ume_name_dictionary.}
 
 \item{col_bar}{Logical. If \code{TRUE}, adds a color legend (default is \code{TRUE}).}
 

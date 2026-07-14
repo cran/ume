@@ -126,7 +126,7 @@ calc_norm_int <- function(mfd,
   # mfd[, rel_intE:=f_norm_ipr_e(x = mfd$i_magnitude), ms_id]
 
   # Normalize data for statistics
-  # quantile(mfd$ri, probs=c(0.25, 0.75), names=T)
+  # quantile(mfd$ri, probs=c(0.25, 0.75), names=TRUE)
     # Other ways: Univariate scaling / Pareto scaling
     # xi - mean / stddev
     # oder xi - mean / sqrt(stddev)

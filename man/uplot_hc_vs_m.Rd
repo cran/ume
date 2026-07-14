@@ -5,82 +5,99 @@
 \title{H/C vs Molecular Mass Plot}
 \usage{
 uplot_hc_vs_m(
-  df,
+  mfd,
   int_col = "norm_int",
   palname = "redblue",
   size_dots = 1.2,
-  gg_size = 12,
-  logo = TRUE,
   plotly = FALSE,
   ...
 )
 }
 \arguments{
-\item{df}{A \code{data.table} containing columns:
-\itemize{
-\item \code{nm}: molecular mass
-\item \code{hc}: hydrogen-to-carbon ratio
-\item \code{int_col}: the column used for color-coding
-}}
+\item{mfd}{data.table with molecular formula data as derived from
+\code{ume::assign_formulas}. Column names of elements/isotopes must match names in
+the \code{isotope} column of \code{ume::masses}; values are integers representing
+counts per formula.}
 
-\item{int_col}{Character, column used for color-coding. Default \code{"norm_int"}.}
+\item{int_col}{Character. The name of the column that contains the intensity values
+to be used (e.g. for clustering or color coding). Default usually is "norm_int" for normalized intensity values.}
 
-\item{palname}{Character, palette name passed to \code{f_colorz()}.}
+\item{palname}{Character. Name of the palette. Available palettes:
+\code{"black"}, \code{"redblue"}, \code{"ratios"}, \code{"rainbow"}, \code{"awi"},
+\code{"viridis"}, \code{"inferno"}, \code{"terrain.colors"}, \code{"gray"}.}
 
 \item{size_dots}{Numeric. Size of the dots in the plot (default = 0.5).}
-
-\item{gg_size}{Base text size for \code{theme_uplots()}. Default = 12.}
-
-\item{logo}{Logical. If TRUE, adds a UME caption.}
 
 \item{plotly}{Logical. If TRUE, return interactive plotly object.}
 
 \item{...}{
-  Arguments passed on to \code{\link[=f_colorz]{f_colorz}}
+  Arguments passed on to \code{\link{uplot_wrapper}}
   \describe{
-    \item{\code{z}}{Numeric vector. Values whose colors should be computed.}
-    \item{\code{col_num}}{Integer. Number of colors in the palette (default: \code{100}).}
-    \item{\code{verbose}}{logical; if \code{TRUE}, show progress messages.}
-    \item{\code{tf}}{Logical. If \code{TRUE}, applies a transformation to the color scale (default is \code{FALSE}).}
+    \item{\code{title}}{Optional character string. Plot title. Set \code{title_show = FALSE}
+to suppress the title entirely.}
+    \item{\code{title_show}}{Logical. Display the plot title? Default: \code{TRUE}.}
+    \item{\code{title_size}}{Numeric. Font size of the title (points).}
+    \item{\code{ume_logo}}{Logical. Add the UME package logo? Default: \code{TRUE}.}
+    \item{\code{ume_label}}{Logical. Add the vertical UME branding label?
+Default: \code{TRUE}.}
+    \item{\code{map_labels}}{A list specifying which variables should get mapped to
+human-readable labels using \code{uplots_map_labels()}. Expected elements:
+\code{x}, \code{y}, \code{colour}, \code{fill}, \code{size}. May be \code{NULL} to suppress mapping.}
+    \item{\code{p}}{A ggplot object created by a uplot_* function.}
+    \item{\code{col_bar}}{Logical. Show colour bar?}
+    \item{\code{colour_scale}}{Character. Controls how the colour aesthetic is handled.
+One of:
+\itemize{
+\item \code{"auto"} (default): Automatically chooses a continuous scale for numeric
+variables and a discrete scale for categorical variables.
+\item \code{"continuous"}: Forces a continuous colour scale.
+\item \code{"discrete"}: Forces a discrete colour scale.
+\item \code{"none"}: Do not modify the colour scale.
+}}
+    \item{\code{x_npc_logo,y_npc_logo}}{NPC coordinates for logo placement.}
+    \item{\code{x_npc_label,y_npc_label}}{NPC coordinates for label placement.}
+    \item{\code{x_label_angle}}{Controls the orientation of labels on a discrete
+x-axis. Use \code{"auto"} to choose the angle based on the number and length
+of labels, or supply a numeric angle between 0 and 90 degrees.
+Default is \code{"auto"}.}
+    \item{\code{interactive}}{Logical. Return plotly object?}
+    \item{\code{text_size}}{Numeric font size (in points).}
   }}
 }
 \value{
-A \code{ggplot2} scatter plot, or a \code{plotly} object if \code{plotly = TRUE}.
+A \code{ggplot2} object, or a \code{plotly} object if \code{plotly = TRUE}.
 }
 \description{
 Creates a scatter plot of the hydrogen-to-carbon ratio (H/C) versus molecular
 mass (\code{nm}). Points are color-coded according to a selected intensity or
 property column (\code{int_col}). This visualization follows the conceptual design
 in Schmitt-Kopplin et al. (2010).
-
-The function can optionally add a branding label ("UltraMassExplorer") and can
-optionally return an interactive Plotly version of the plot.
 }
 \examples{
 uplot_hc_vs_m(mf_data_demo, int_col = "norm_int")
 
 }
 \seealso{
-Other uplots: 
-\code{\link{uplot_cluster}()},
-\code{\link{uplot_cvm}()},
-\code{\link{uplot_dbe_minus_o_freq}()},
-\code{\link{uplot_dbe_vs_c}()},
-\code{\link{uplot_dbe_vs_ma}()},
-\code{\link{uplot_dbe_vs_o}()},
-\code{\link{uplot_freq_ma}()},
-\code{\link{uplot_freq_vs_ppm}()},
-\code{\link{uplot_heteroatoms}()},
-\code{\link{uplot_isotope_precision}()},
-\code{\link{uplot_kmd}()},
-\code{\link{uplot_lcms}()},
-\code{\link{uplot_ma_vs_mz}()},
-\code{\link{uplot_ms}()},
-\code{\link{uplot_n_mf_per_sample}()},
-\code{\link{uplot_pca}()},
-\code{\link{uplot_ratios}()},
-\code{\link{uplot_reproducibility}()},
-\code{\link{uplot_ri_vs_sample}()},
-\code{\link{uplot_vk}()}
+Other uplots:
+\code{\link[=uplot_cluster]{uplot_cluster()}},
+\code{\link[=uplot_cvm]{uplot_cvm()}},
+\code{\link[=uplot_dbe_minus_o_freq]{uplot_dbe_minus_o_freq()}},
+\code{\link[=uplot_dbe_vs_c]{uplot_dbe_vs_c()}},
+\code{\link[=uplot_dbe_vs_ma]{uplot_dbe_vs_ma()}},
+\code{\link[=uplot_dbe_vs_o]{uplot_dbe_vs_o()}},
+\code{\link[=uplot_freq_ma]{uplot_freq_ma()}},
+\code{\link[=uplot_freq_vs_ppm]{uplot_freq_vs_ppm()}},
+\code{\link[=uplot_heteroatoms]{uplot_heteroatoms()}},
+\code{\link[=uplot_isotope_precision]{uplot_isotope_precision()}},
+\code{\link[=uplot_kmd]{uplot_kmd()}},
+\code{\link[=uplot_lcms]{uplot_lcms()}},
+\code{\link[=uplot_ma_vs_mz]{uplot_ma_vs_mz()}},
+\code{\link[=uplot_ms]{uplot_ms()}},
+\code{\link[=uplot_n_mf_per_sample]{uplot_n_mf_per_sample()}},
+\code{\link[=uplot_pca]{uplot_pca()}},
+\code{\link[=uplot_ratios]{uplot_ratios()}},
+\code{\link[=uplot_reproducibility]{uplot_reproducibility()}},
+\code{\link[=uplot_ri_vs_sample]{uplot_ri_vs_sample()}},
+\code{\link[=uplot_vk]{uplot_vk()}}
 }
 \concept{uplots}

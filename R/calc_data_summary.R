@@ -27,12 +27,29 @@
 #'     \item{wa(delG0_Cox)}{Weighted average Gibbs free energy (Cox) in kJ/mol.}
 #'     \item{wa(AI)}{Weighted average aromaticity index.}
 #'     \item{wa(C/N) and wa(C/S)}{Ratios derived from N/C and S/C.}
-#'     \item{ideg, ideg_n}{Indices for degree of identification, as calculated by `calc_ideg()`.}
-#'     \item{iterr, iterr_n, iterr2, iterr2_n}{Iteration error indices from `calc_iterr()`.}
+#'     \item{ideg, ideg_n}{Indices for degree of degradation, as calculated by `calc_ideg()`.}
+#'     \item{iterr, iterr_n, iterr2, iterr2_n}{Terrestrial indices derived from `calc_iterr()`.}
 #'     \item{median(i_magnitude)}{Median intensity value.}
 #'     \item{int(basepeak)}{Intensity of the base peak.}
 #'     \item{int(summed)}{Summed intensity of all peaks.}
 #'   }
+#'
+#' @references
+#' Koch B.P., Dittmar T. (2006). From mass to structure:
+#' an aromaticity index for high-resolution mass data of natural organic matter.
+#' *Rapid Communications in Mass Spectrometry*, **20**, 926-932.
+#' \doi{10.1002/rcm.2386}
+#'
+#' LaRowe D.E., Van Cappellen P. (2011). Degradation of natural organic matter:
+#' A thermodynamic analysis. *Geochimica et Cosmochimica Acta*, **75**, 2030-2042.
+#' \doi{10.1016/j.gca.2011.01.020}
+#'
+#' Medeiros P.M., Seidel M., Niggemann J., Spencer R.G.M., Hernes P.J.,
+#' Yager P.L., Miller W.L., Dittmar T., Hansell D.A. (2016).
+#' A novel molecular approach for tracing terrigenous dissolved organic
+#' matter into the deep ocean.
+#' *Global Biogeochemical Cycles*, **30**, 689-699.
+#' \doi{10.1002/2015gb005320}
 #'
 #' @examples
 #' # Example using demo data, grouping by file ID

@@ -40,7 +40,7 @@ create_custom_formula_library <- function(mf) {
   #names(lib) <- tolower(names(lib))
 
 # Set column names
-  setnames(lib, "formula", "mf", skip_absent = T)
+  setnames(lib, "formula", "mf", skip_absent = TRUE)
 
 # Define mandatory columns and add if missing
   columns_to_check <- c("13C", "15N", "34S")
@@ -105,7 +105,7 @@ create_custom_formula_library <- function(mf) {
   setkey(lib, "mass")
 
 # Add a unique identifier for each isotopic formula
-  lib[, vkey:=1:nrow(lib)]
+  lib[, vkey := seq_len(nrow(lib))]
   lib <- lib[nm != 0]
 
 # Order columns

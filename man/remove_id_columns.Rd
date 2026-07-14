@@ -16,8 +16,8 @@ This functions removes columns ID columns ('_id') and hierarchical search column
 Only exceptions are "sample_id" and "bottle_id that are always kept in the output table.
 }
 \seealso{
-Other Clean data output: 
-\code{\link{remove_unknown_columns}()}
+Other Clean data output:
+\code{\link[=remove_unknown_columns]{remove_unknown_columns()}}
 }
 \concept{Clean data output}
 \keyword{ID}

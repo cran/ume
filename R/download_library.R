@@ -1,108 +1,250 @@
-#' Download and Load a UME Formula Library from Zenodo
+#' Download and Load a UME Formula Library
 #'
 #' @description
-#' Downloads one of the UME formula libraries from Zenodo **only when explicitly
-#' called by the user**.
+#' Downloads and loads a UME formula library from Zenodo.
 #'
-#' Unlike earlier versions, this CRAN-compliant implementation:
-#' - **never writes to the user's filespace unless `dest` is explicitly provided**
-#' - **does NOT create ~/.ume/** or any other default directory
-#' - **does NOT perform automatic caching**
-#' - In non-interactive environments (CRAN checks), the function **returns NULL**
+#' The function is designed to be CRAN-compliant:
 #'
-#' @param library Character. One of `"lib_02.rds"` or `"lib_05.rds"`.
+#' \itemize{
+#'   \item It does not write to the user's file system unless `dest` is explicitly
+#'     provided.
+#'   \item If `dest` is provided and the file already exists, it is loaded
+#'     directly and not downloaded again.
+#'   \item If `dest = NULL`, the library is downloaded to a temporary file and
+#'     loaded into memory only.
+#'   \item Downloads are only performed in interactive sessions.
+#'   \item Existing local files can also be loaded in non-interactive sessions.
+#' }
+#'
+#' @param library Character. Name of the library file. Currently `"lib_02.rds"`
+#'   or `"lib_05.rds"`.
 #' @param doi Character. Zenodo DOI.
-#' @param dest Optional file path where the library should be saved.
-#'   If `NULL`, the library is **loaded into memory only**.
-#' @param overwrite Logical. Redownload even if `dest` exists?
+#' @param dest Character or `NULL`. Optional local file path. If provided, the
+#'   library is saved there after explicit confirmation. If the file already
+#'   exists, it is loaded directly.
+#' @param overwrite Logical. If `TRUE`, an existing file at `dest` can be
+#'   replaced after confirmation.
+#' @param check_hash Logical. Check SHA-256 hash for known libraries?
+#' @param stop_on_hash_mismatch Logical. If `TRUE`, a hash mismatch causes an
+#'   error. If `FALSE`, only a warning is issued.
 #'
-#' @return A `data.table` or `NULL` (in non-interactive mode).
+#' @return A `data.table` containing the formula library, or invisible `NULL`
+#'   if no download is performed.
+#'
 #' @export
 download_library <- local({
 
-  sha256_known <- list(
-    "lib_02.rds" =
+  sha256_known <- c(
+    lib_02.rds =
       "85839023b3ecfbecd4ecd9343fc5e8bcf326932cad5abd96aaf287c78043abaf",
-    "lib_05.rds" =
+    lib_05.rds =
       "8e42df4a5d4c600a2be129ff4cb45981fc8052734460bf29a5b2da8d4790f922"
   )
 
   sha256_file <- function(path) {
+    if (!requireNamespace("openssl", quietly = TRUE)) {
+      stop("Package 'openssl' is required for checksum verification.",
+           call. = FALSE)
+    }
+
     con <- file(path, "rb")
-    on.exit(close(con))
-    raw <- readBin(con, what = "raw", n = file.info(path)$size)
-    paste0(as.character(openssl::sha256(raw)), collapse = "")
+    on.exit(close(con), add = TRUE)
+
+    raw <- readBin(
+      con,
+      what = "raw",
+      n = file.info(path)$size
+    )
+
+    unname(trimws(as.character(openssl::sha256(raw))))
+  }
+
+  check_library_hash <- function(path,
+                                 library,
+                                 check_hash = TRUE,
+                                 stop_on_hash_mismatch = FALSE) {
+
+    if (!isTRUE(check_hash)) {
+      return(invisible(TRUE))
+    }
+
+    expected <- sha256_known[[library]]
+
+    if (is.null(expected) || is.na(expected)) {
+      return(invisible(TRUE))
+    }
+
+    observed <- sha256_file(path)
+
+    observed <- unname(trimws(sha256_file(path)))
+    expected <- unname(trimws(sha256_known[[library]]))
+
+    if (!isTRUE(observed == expected)) {
+      msg <- paste0(
+        "Checksum mismatch for library file:\n",
+        path,
+        "\nExpected: ", expected,
+        "\nObserved: ", observed
+      )
+
+      if (isTRUE(stop_on_hash_mismatch)) {
+        stop(msg, call. = FALSE)
+      } else {
+        warning(msg, call. = FALSE)
+      }
+
+      return(invisible(FALSE))
+    }
+
+    invisible(TRUE)
+  }
+
+  load_rds_library <- function(path) {
+    obj <- readRDS(path)
+    data.table::as.data.table(obj)
+  }
+
+  ask_yes_no <- function(question) {
+    ans <- readline(paste0(question, "\nProceed? [y/N]: "))
+    tolower(trimws(ans)) %in% c("y", "yes", "j", "ja")
   }
 
   function(library = "lib_05.rds",
            doi = "10.5281/zenodo.17606457",
            dest = NULL,
-           overwrite = FALSE) {
-
-    # CRAN: no network in non-interactive mode
-    if (!interactive()) {
-      message("download_library(): Non-interactive session -> no download performed.")
-      return(invisible(NULL))
-    }
+           overwrite = FALSE,
+           check_hash = TRUE,
+           stop_on_hash_mismatch = FALSE) {
 
     if (!library %in% names(sha256_known)) {
-      stop("Unknown library: ", library,
-           "\nAvailable: ", paste(names(sha256_known), collapse = ", "))
+      stop(
+        "Unknown library: ", library,
+        "\nAvailable libraries: ",
+        paste(names(sha256_known), collapse = ", "),
+        call. = FALSE
+      )
     }
 
-    # Construct URL
     record_id <- sub(".*zenodo\\.", "", doi)
-    url <- sprintf("https://zenodo.org/records/%s/files/%s", record_id, library)
 
-    # ---------------------------------------------------------
-    # CASE 1: dest = NULL -> download to temp file (NO WRITING!)
-    # ---------------------------------------------------------
-    if (is.null(dest)) {
-      tmp <- tempfile(fileext = library)
+    url <- sprintf(
+      "https://zenodo.org/records/%s/files/%s",
+      record_id,
+      utils::URLencode(library, reserved = TRUE)
+    )
 
-      ans <- readline("Download library into memory (temporary file)? [y/N]: ")
-      if (tolower(ans) != "y") {
+    # ------------------------------------------------------------
+    # Case 1: explicit local destination
+    # ------------------------------------------------------------
+
+    if (!is.null(dest)) {
+
+      dest <- path.expand(dest)
+
+      if (file.exists(dest) && !isTRUE(overwrite)) {
+        message("Using existing local library: ", dest)
+
+        lib <- load_rds_library(dest)
+
+        check_library_hash(
+          path = dest,
+          library = library,
+          check_hash = check_hash,
+          stop_on_hash_mismatch = stop_on_hash_mismatch
+        )
+
+        return(lib)
+      }
+
+      if (!interactive()) {
+        message(
+          "download_library(): non-interactive session -> ",
+          "no download performed."
+        )
+        return(invisible(NULL))
+      }
+
+      question <- paste0(
+        "Download UME formula library '", library,
+        "' from Zenodo and save to:\n",
+        dest
+      )
+
+      if (!ask_yes_no(question)) {
         message("Cancelled.")
         return(invisible(NULL))
       }
 
-      utils::download.file(url, destfile = tmp, mode = "wb", quiet = FALSE)
+      dest_dir <- dirname(dest)
 
-      dt <- readRDS(tmp)
-      return(data.table::as.data.table(dt))
+      if (!dir.exists(dest_dir)) {
+        dir.create(dest_dir, recursive = TRUE, showWarnings = FALSE)
+      }
+
+      utils::download.file(
+        url = url,
+        destfile = dest,
+        mode = "wb",
+        quiet = FALSE
+      )
+
+      lib <- load_rds_library(dest)
+
+      check_library_hash(
+        path = dest,
+        library = library,
+        check_hash = check_hash,
+        stop_on_hash_mismatch = stop_on_hash_mismatch
+      )
+
+      return(lib)
     }
 
-    # ---------------------------------------------------------
-    # CASE 2: dest explicitly provided -> writing allowed
-    # ---------------------------------------------------------
+    # ------------------------------------------------------------
+    # Case 2: no destination -> temporary download only
+    # ------------------------------------------------------------
 
-    # Only write if user asks for it
-    if (!overwrite && file.exists(dest)) {
-      message("File already exists at dest. Loading without download.")
-      dt <- readRDS(dest)
-      return(data.table::as.data.table(dt))
+    if (!interactive()) {
+      message(
+        "download_library(): non-interactive session -> ",
+        "no download performed."
+      )
+      return(invisible(NULL))
     }
 
-    ans <- readline(paste(
-      "Download library and save to:\n", dest, "\nProceed? [y/N]: "
-    ))
+    question <- paste0(
+      "Download UME formula library '", library,
+      "' into memory using a temporary file?"
+    )
 
-    if (tolower(ans) != "y") {
+    if (!ask_yes_no(question)) {
       message("Cancelled.")
       return(invisible(NULL))
     }
 
-    utils::download.file(url, destfile = dest, mode = "wb", quiet = FALSE)
+    tmp <- tempfile(
+      pattern = tools::file_path_sans_ext(library),
+      fileext = ".rds"
+    )
 
-    # Verify checksum
-    if (!is.na(sha256_known[[library]])) {
-      local_hash <- sha256_file(dest)
-      if (!identical(local_hash, sha256_known[[library]])) {
-        warning("Checksum mismatch for downloaded library.")
-      }
-    }
+    on.exit(unlink(tmp), add = TRUE)
 
-    dt <- readRDS(dest)
-    return(data.table::as.data.table(dt))
+    utils::download.file(
+      url = url,
+      destfile = tmp,
+      mode = "wb",
+      quiet = FALSE
+    )
+
+    lib <- load_rds_library(tmp)
+
+    check_library_hash(
+      path = tmp,
+      library = library,
+      check_hash = check_hash,
+      stop_on_hash_mismatch = stop_on_hash_mismatch
+    )
+
+    lib
   }
 })

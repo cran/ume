@@ -19,13 +19,13 @@ returns them as a \code{data.table}. Parameter values are separated into numeric
 and corresponding units.
 }
 \seealso{
-Other internal functions: 
-\code{\link{build_isotope_map}()},
-\code{\link{create_custom_formula_library}()},
-\code{\link{extract_aquisition_params_from_folder}()},
-\code{\link{read_xml_peaklist}()},
-\code{\link{search_mf_targets}()},
-\code{\link{validate_isotope_presence}()}
+Other internal functions:
+\code{\link[=build_isotope_map]{build_isotope_map()}},
+\code{\link[=create_custom_formula_library]{create_custom_formula_library()}},
+\code{\link[=extract_aquisition_params_from_folder]{extract_aquisition_params_from_folder()}},
+\code{\link[=read_xml_peaklist]{read_xml_peaklist()}},
+\code{\link[=search_mf_targets]{search_mf_targets()}},
+\code{\link[=validate_isotope_presence]{validate_isotope_presence()}}
 }
 \concept{internal functions}
 \keyword{internal}

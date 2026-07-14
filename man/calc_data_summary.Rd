@@ -30,8 +30,8 @@ A \code{data.table} containing the summarized results, with columns including:
 \item{wa(delG0_Cox)}{Weighted average Gibbs free energy (Cox) in kJ/mol.}
 \item{wa(AI)}{Weighted average aromaticity index.}
 \item{wa(C/N) and wa(C/S)}{Ratios derived from N/C and S/C.}
-\item{ideg, ideg_n}{Indices for degree of identification, as calculated by \code{calc_ideg()}.}
-\item{iterr, iterr_n, iterr2, iterr2_n}{Iteration error indices from \code{calc_iterr()}.}
+\item{ideg, ideg_n}{Indices for degree of degradation, as calculated by \code{calc_ideg()}.}
+\item{iterr, iterr_n, iterr2, iterr2_n}{Terrestrial indices derived from \code{calc_iterr()}.}
 \item{median(i_magnitude)}{Median intensity value.}
 \item{int(basepeak)}{Intensity of the base peak.}
 \item{int(summed)}{Summed intensity of all peaks.}
@@ -55,18 +55,35 @@ to the final summary table.
 # Example using demo data, grouping by file ID
 calc_data_summary(mfd = mf_data_demo, grp = c("file_id"))
 }
+\references{
+Koch B.P., Dittmar T. (2006). From mass to structure:
+an aromaticity index for high-resolution mass data of natural organic matter.
+\emph{Rapid Communications in Mass Spectrometry}, \strong{20}, 926-932.
+\doi{10.1002/rcm.2386}
+
+LaRowe D.E., Van Cappellen P. (2011). Degradation of natural organic matter:
+A thermodynamic analysis. \emph{Geochimica et Cosmochimica Acta}, \strong{75}, 2030-2042.
+\doi{10.1016/j.gca.2011.01.020}
+
+Medeiros P.M., Seidel M., Niggemann J., Spencer R.G.M., Hernes P.J.,
+Yager P.L., Miller W.L., Dittmar T., Hansell D.A. (2016).
+A novel molecular approach for tracing terrigenous dissolved organic
+matter into the deep ocean.
+\emph{Global Biogeochemical Cycles}, \strong{30}, 689-699.
+\doi{10.1002/2015gb005320}
+}
 \seealso{
-Other calculations: 
-\code{\link{calc_dbe}()},
-\code{\link{calc_eval_params}()},
-\code{\link{calc_exact_mass}()},
-\code{\link{calc_ideg}()},
-\code{\link{calc_ma}()},
-\code{\link{calc_neutral_mass}()},
-\code{\link{calc_nm}()},
-\code{\link{calc_norm_int}()},
-\code{\link{calc_number_assignment}()},
-\code{\link{calc_number_occurrence}()},
-\code{\link{calc_recalibrate_ms}()}
+Other calculations:
+\code{\link[=calc_dbe]{calc_dbe()}},
+\code{\link[=calc_eval_params]{calc_eval_params()}},
+\code{\link[=calc_exact_mass]{calc_exact_mass()}},
+\code{\link[=calc_ideg]{calc_ideg()}},
+\code{\link[=calc_ma]{calc_ma()}},
+\code{\link[=calc_neutral_mass]{calc_neutral_mass()}},
+\code{\link[=calc_nm]{calc_nm()}},
+\code{\link[=calc_norm_int]{calc_norm_int()}},
+\code{\link[=calc_number_assignment]{calc_number_assignment()}},
+\code{\link[=calc_number_occurrence]{calc_number_occurrence()}},
+\code{\link[=calc_recalibrate_ms]{calc_recalibrate_ms()}}
 }
 \concept{calculations}

@@ -25,9 +25,9 @@ Column names are not altered here; normalization happens later in
 \code{as_peaklist()} via \code{.normalize_column_aliases()}.
 }
 \seealso{
-Other peaklist helpers: 
-\code{\link{.as_peaklist_from_numeric}()},
-\code{\link{.filter_peaklist_basic}()}
+Other peaklist helpers:
+\code{\link[=.as_peaklist_from_numeric]{.as_peaklist_from_numeric()}},
+\code{\link[=.filter_peaklist_basic]{.filter_peaklist_basic()}}
 }
 \concept{peaklist helpers}
 \keyword{internal}

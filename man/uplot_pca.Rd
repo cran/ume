@@ -8,6 +8,8 @@ uplot_pca(
   mfd,
   grp,
   int_col = "norm_int",
+  scale_pca = NULL,
+  fill = NULL,
   palname = "viridis",
   col_bar = TRUE,
   ...
@@ -22,8 +24,15 @@ counts per formula.}
 \item{grp}{Character. Name of the column used to define rows/samples in the
 PCA matrix.}
 
-\item{int_col}{Character. Name of the intensity column used for PCA
+\item{int_col}{Character. Name of the value column used for PCA
 (default = \code{"norm_int"}).}
+
+\item{scale_pca}{Logical or \code{NULL}. If \code{NULL}, PCA scaling is disabled for
+\code{int_col = "logratio_value"} and enabled otherwise.}
+
+\item{fill}{Numeric or \code{NULL}. Fill value used when converting to a wide
+matrix. If \code{NULL}, missing combinations are filled with \code{NA} for
+\code{int_col = "logratio_value"} and with \code{0} otherwise.}
 
 \item{palname}{Character. Name of the color palette passed to \code{uplot_vk()}
 (default = \code{"viridis"}).}
@@ -46,24 +55,24 @@ and PC1/PC2 loadings.}
 }
 \description{
 Performs Principal Component Analysis (PCA) on molecular formula intensity
-data and visualizes the results as a PCA score plot and a Van Krevelen plot
-colored by PC1 loadings.
+or log-ratio data and visualizes the results as a PCA score plot and a
+Van Krevelen plot colored by PC1 loadings.
 }
 \details{
 Principal Component Analysis (PCA) Plotting
 
 The PCA is performed on a wide matrix with one row per group defined by
-\code{grp} and one column per molecular formula (\code{mf}). Intensities are aggregated
+\code{grp} and one column per molecular formula (\code{mf}). Values are aggregated
 using the mean if multiple values occur for the same combination of \code{grp}
 and \code{mf}.
 
 Columns with zero variance are removed before PCA because they cannot be
-scaled. The argument \code{grp} defines the observational unit for the PCA, for
-example \code{"file_id"}, \code{"sample_id"}, or \code{"ms_id"}.
+scaled. If \code{int_col = "logratio_value"}, PCA scaling is disabled by default
+because CLR/ALR values are already log-ratio transformed.
 }
 \note{
-The function uses \code{\link[stats:prcomp]{stats::prcomp()}} for PCA and \code{\link[=uplot_vk]{uplot_vk()}} for the
-Van Krevelen plot.
+For \code{logratio_value}, \code{scale_pca = FALSE} is used by default. For normalized
+intensities such as \code{norm_int}, \code{scale_pca = TRUE} is used by default.
 }
 \examples{
 res <- uplot_pca(
@@ -75,30 +84,44 @@ res <- uplot_pca(
 res$fig_pca
 res$fig_vk
 
+\dontrun{
+mfd_lr <- calc_logratio(
+  mfd = mf_data_demo,
+  method = "clr",
+  zero = "min"
+)
+
+res_lr <- uplot_pca(
+  mfd = mfd_lr,
+  grp = "file_id",
+  int_col = "logratio_value"
+)
+}
+
 }
 \seealso{
-\code{\link[=uplot_vk]{uplot_vk()}}
+\code{\link[=uplot_vk]{uplot_vk()}}, \code{\link[=calc_logratio]{calc_logratio()}}
 
-Other uplots: 
-\code{\link{uplot_cluster}()},
-\code{\link{uplot_cvm}()},
-\code{\link{uplot_dbe_minus_o_freq}()},
-\code{\link{uplot_dbe_vs_c}()},
-\code{\link{uplot_dbe_vs_ma}()},
-\code{\link{uplot_dbe_vs_o}()},
-\code{\link{uplot_freq_ma}()},
-\code{\link{uplot_freq_vs_ppm}()},
-\code{\link{uplot_hc_vs_m}()},
-\code{\link{uplot_heteroatoms}()},
-\code{\link{uplot_isotope_precision}()},
-\code{\link{uplot_kmd}()},
-\code{\link{uplot_lcms}()},
-\code{\link{uplot_ma_vs_mz}()},
-\code{\link{uplot_ms}()},
-\code{\link{uplot_n_mf_per_sample}()},
-\code{\link{uplot_ratios}()},
-\code{\link{uplot_reproducibility}()},
-\code{\link{uplot_ri_vs_sample}()},
-\code{\link{uplot_vk}()}
+Other uplots:
+\code{\link[=uplot_cluster]{uplot_cluster()}},
+\code{\link[=uplot_cvm]{uplot_cvm()}},
+\code{\link[=uplot_dbe_minus_o_freq]{uplot_dbe_minus_o_freq()}},
+\code{\link[=uplot_dbe_vs_c]{uplot_dbe_vs_c()}},
+\code{\link[=uplot_dbe_vs_ma]{uplot_dbe_vs_ma()}},
+\code{\link[=uplot_dbe_vs_o]{uplot_dbe_vs_o()}},
+\code{\link[=uplot_freq_ma]{uplot_freq_ma()}},
+\code{\link[=uplot_freq_vs_ppm]{uplot_freq_vs_ppm()}},
+\code{\link[=uplot_hc_vs_m]{uplot_hc_vs_m()}},
+\code{\link[=uplot_heteroatoms]{uplot_heteroatoms()}},
+\code{\link[=uplot_isotope_precision]{uplot_isotope_precision()}},
+\code{\link[=uplot_kmd]{uplot_kmd()}},
+\code{\link[=uplot_lcms]{uplot_lcms()}},
+\code{\link[=uplot_ma_vs_mz]{uplot_ma_vs_mz()}},
+\code{\link[=uplot_ms]{uplot_ms()}},
+\code{\link[=uplot_n_mf_per_sample]{uplot_n_mf_per_sample()}},
+\code{\link[=uplot_ratios]{uplot_ratios()}},
+\code{\link[=uplot_reproducibility]{uplot_reproducibility()}},
+\code{\link[=uplot_ri_vs_sample]{uplot_ri_vs_sample()}},
+\code{\link[=uplot_vk]{uplot_vk()}}
 }
 \concept{uplots}

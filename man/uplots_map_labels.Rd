@@ -11,7 +11,7 @@ uplots_map_labels(
   colour = NULL,
   fill = NULL,
   size = NULL,
-  label_table = ume::nice_labels_dt
+  label_table = ume::ume_name_dictionary
 )
 }
 \arguments{
@@ -27,9 +27,9 @@ uplots_map_labels(
 
 \item{size}{Optional string. Name used for size legend.}
 
-\item{label_table}{Data table containing \code{name_pattern} (regex) and
-\code{name_substitute} (replacement).
-Defaults to \code{ume::nice_labels_dt}.}
+\item{label_table}{Data table containing \code{label} (regex) and
+\code{nice_label} (replacement).
+Defaults to \code{ume::ume_name_dictionary}.}
 }
 \value{
 A ggplot object with updated labels where matched.
@@ -37,7 +37,7 @@ A ggplot object with updated labels where matched.
 \description{
 Internal helper that replaces variable names used inside UME (e.g. \code{"oc"},
 \code{"rel_int"}, \code{"n_assignments"}, \code{"wa(O/C)"}, etc.) with corresponding
-human-readable labels based on the lookup table \code{nice_labels_dt}.
+human-readable labels based on the lookup table \code{ume_name_dictionary}.
 
 Intended for internal use by UME plotting functions. Not exported.
 }

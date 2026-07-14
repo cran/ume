@@ -23,9 +23,9 @@ These checks ensure that downstream validation and formula assignment
 receive only physically meaningful peaks.
 }
 \seealso{
-Other peaklist helpers: 
-\code{\link{.as_peaklist_from_numeric}()},
-\code{\link{.load_peaklist_file}()}
+Other peaklist helpers:
+\code{\link[=.as_peaklist_from_numeric]{.as_peaklist_from_numeric()}},
+\code{\link[=.load_peaklist_file]{.load_peaklist_file()}}
 }
 \concept{peaklist helpers}
 \keyword{internal}

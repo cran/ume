@@ -55,7 +55,7 @@ get_isotope_info <- function(mfd,
   res2 <- dt_names[res2, on = "link_name"]
 
 # Combine the two results
-  res <- rbind(res1, res2, fill=T)
+  res <- rbind(res1, res2, fill = TRUE)
   res[, link_name:=NULL]
   setkey(res, hill_order)
 

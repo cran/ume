@@ -35,13 +35,13 @@ A single peaklists containing the file_paths is returned as a data.table
 A dialog window requests the path to the required directory (recursive = FALSE by default).
 }
 \seealso{
-Other internal functions: 
-\code{\link{build_isotope_map}()},
-\code{\link{create_custom_formula_library}()},
-\code{\link{extract_aquisition_params}()},
-\code{\link{extract_aquisition_params_from_folder}()},
-\code{\link{search_mf_targets}()},
-\code{\link{validate_isotope_presence}()}
+Other internal functions:
+\code{\link[=build_isotope_map]{build_isotope_map()}},
+\code{\link[=create_custom_formula_library]{create_custom_formula_library()}},
+\code{\link[=extract_aquisition_params]{extract_aquisition_params()}},
+\code{\link[=extract_aquisition_params_from_folder]{extract_aquisition_params_from_folder()}},
+\code{\link[=search_mf_targets]{search_mf_targets()}},
+\code{\link[=validate_isotope_presence]{validate_isotope_presence()}}
 }
 \concept{internal functions}
 \keyword{internal}

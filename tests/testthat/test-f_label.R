@@ -3,9 +3,9 @@
 
 test_that(".f_label correctly matches isotope-specific patterns", {
   lookup <- data.table::data.table(
-    name_substitute = c("Number of C", "Number of H", "Number of N",
+    nice_label = c("Number of C", "Number of H", "Number of N",
                         "Number of S", "Number of P", "Number of O"),
-    name_pattern    = c("^12C$", "^1H$", "^14N$", "^32S$", "^31P$", "^16O$")
+    label    = c("^12C$", "^1H$", "^14N$", "^32S$", "^31P$", "^16O$")
   )
 
   expect_equal(.f_label("12C", lookup), "Number of C")

@@ -72,7 +72,7 @@ ustats_outlier <- function(dt,
 
 # to do: funzt nicht. detects no outliers
   # test <- data.table(test$all.stats)
-  # out4 <- test[Outlier == T, Value]
+  # out4 <- test[Outlier == TRUE, Value]
   # dt[(get(check_col) %in% out4), out_rosner:="1"]
   # dt[(get(check_col) %in% out4), out_score:=out_score+1]
 

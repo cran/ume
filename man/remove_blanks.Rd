@@ -72,13 +72,13 @@ remove_blanks(mfd = mf_data_demo,
               verbose = TRUE)
 }
 \seealso{
-Other Formula subsetting: 
-\code{\link{filter_int}()},
-\code{\link{filter_mass_accuracy}()},
-\code{\link{filter_mf_data}()},
-\code{\link{subset_known_mf}()},
-\code{\link{ume_assign_formulas}()},
-\code{\link{ume_filter_formulas}()}
+Other Formula subsetting:
+\code{\link[=filter_int]{filter_int()}},
+\code{\link[=filter_mass_accuracy]{filter_mass_accuracy()}},
+\code{\link[=filter_mf_data]{filter_mf_data()}},
+\code{\link[=subset_known_mf]{subset_known_mf()}},
+\code{\link[=ume_assign_formulas]{ume_assign_formulas()}},
+\code{\link[=ume_filter_formulas]{ume_filter_formulas()}}
 }
 \author{
 Boris P. Koch

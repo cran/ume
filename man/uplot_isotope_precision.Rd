@@ -94,32 +94,32 @@ Supports optional data reduction (binning) to enhance interactive
 rendering speed in \code{Plotly}.
 }
 \seealso{
-Other uplots: 
-\code{\link{uplot_cluster}()},
-\code{\link{uplot_cvm}()},
-\code{\link{uplot_dbe_minus_o_freq}()},
-\code{\link{uplot_dbe_vs_c}()},
-\code{\link{uplot_dbe_vs_ma}()},
-\code{\link{uplot_dbe_vs_o}()},
-\code{\link{uplot_freq_ma}()},
-\code{\link{uplot_freq_vs_ppm}()},
-\code{\link{uplot_hc_vs_m}()},
-\code{\link{uplot_heteroatoms}()},
-\code{\link{uplot_kmd}()},
-\code{\link{uplot_lcms}()},
-\code{\link{uplot_ma_vs_mz}()},
-\code{\link{uplot_ms}()},
-\code{\link{uplot_n_mf_per_sample}()},
-\code{\link{uplot_pca}()},
-\code{\link{uplot_ratios}()},
-\code{\link{uplot_reproducibility}()},
-\code{\link{uplot_ri_vs_sample}()},
-\code{\link{uplot_vk}()}
+Other uplots:
+\code{\link[=uplot_cluster]{uplot_cluster()}},
+\code{\link[=uplot_cvm]{uplot_cvm()}},
+\code{\link[=uplot_dbe_minus_o_freq]{uplot_dbe_minus_o_freq()}},
+\code{\link[=uplot_dbe_vs_c]{uplot_dbe_vs_c()}},
+\code{\link[=uplot_dbe_vs_ma]{uplot_dbe_vs_ma()}},
+\code{\link[=uplot_dbe_vs_o]{uplot_dbe_vs_o()}},
+\code{\link[=uplot_freq_ma]{uplot_freq_ma()}},
+\code{\link[=uplot_freq_vs_ppm]{uplot_freq_vs_ppm()}},
+\code{\link[=uplot_hc_vs_m]{uplot_hc_vs_m()}},
+\code{\link[=uplot_heteroatoms]{uplot_heteroatoms()}},
+\code{\link[=uplot_kmd]{uplot_kmd()}},
+\code{\link[=uplot_lcms]{uplot_lcms()}},
+\code{\link[=uplot_ma_vs_mz]{uplot_ma_vs_mz()}},
+\code{\link[=uplot_ms]{uplot_ms()}},
+\code{\link[=uplot_n_mf_per_sample]{uplot_n_mf_per_sample()}},
+\code{\link[=uplot_pca]{uplot_pca()}},
+\code{\link[=uplot_ratios]{uplot_ratios()}},
+\code{\link[=uplot_reproducibility]{uplot_reproducibility()}},
+\code{\link[=uplot_ri_vs_sample]{uplot_ri_vs_sample()}},
+\code{\link[=uplot_vk]{uplot_vk()}}
 
-Other isotopes: 
-\code{\link{calc_isotope_pattern}()},
-\code{\link{create_isotope_expanded_table}()},
-\code{\link{eval_isotopes}()}
+Other isotopes:
+\code{\link[=calc_isotope_pattern]{calc_isotope_pattern()}},
+\code{\link[=create_isotope_expanded_table]{create_isotope_expanded_table()}},
+\code{\link[=eval_isotopes]{eval_isotopes()}}
 }
 \concept{isotopes}
 \concept{uplots}

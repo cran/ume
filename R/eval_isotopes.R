@@ -72,11 +72,11 @@ eval_isotopes <-
   }
 
 # Remove all isotope daughters (information is still maintained in the "intxy"-columns of each parent ion)
-  if (remove_isotopes == T) {
+  if (remove_isotopes == TRUE) {
     mfd <- mfd[`13C` == 0 & `34S` == 0 & `15N` == 0, ]
     mfd[, c("13C", "15N", "34S") := NULL] # remove isotope columns
 
-    if (verbose == T) {
+    if (verbose == TRUE) {
       message(
         "Removing heavy isotope assignments (isotope information for each parent ion is still available in columns 'intxy').\n"
       )

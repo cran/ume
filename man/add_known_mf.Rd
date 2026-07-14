@@ -4,74 +4,157 @@
 \alias{add_known_mf}
 \title{Add metainformation derived from ume::known_mf}
 \usage{
-add_known_mf(mfd, mf_col = "mf", known_mf = ume::known_mf, wide = FALSE, ...)
+add_known_mf(
+  mfd,
+  mf_col = "mf",
+  known_mf = ume::known_mf,
+  category_dictionary = ume::ume_name_dictionary,
+  wide = FALSE,
+  ...
+)
 }
 \arguments{
-\item{mfd}{Either (1) a character vector of molecular formulas, or
-(2) a data.frame / data.table containing such a column.}
+\item{mfd}{data.table with molecular formula data as derived from
+\code{ume::assign_formulas}. Column names of elements/isotopes must match names in
+the \code{isotope} column of \code{ume::masses}; values are integers representing
+counts per formula.}
 
-\item{mf_col}{Name of the molecular formula column if \code{mfd} is a table (default: "mf").
-Formulas have upper case element symbols and elements in the formula are ordered according to the Hill system.}
+\item{mf_col}{Character. Name of the molecular formula column if \code{mfd}
+is a table. Default is \code{"mf"}.}
 
-\item{known_mf}{data.table with known molecular formulas (\code{ume::known_mf}).}
+\item{known_mf}{A \code{data.table} containing known molecular formulas and
+their assigned categories. Default is \code{ume::known_mf}.}
 
-\item{wide}{Logical. If TRUE, return one column per category (CRAM, surfactant, ...).
-If FALSE (default), return only a single \code{categories} column.}
+\item{category_dictionary}{A \code{data.table} containing molecular formula
+category definitions. Default is \code{ume::ume_name_dictionary}.}
 
-\item{...}{Additional arguments passed to methods.}
+\item{wide}{Logical.
+
+If \code{FALSE} (default), return a single comma-separated \code{categories} column.
+
+If \code{TRUE}, create one column per category (\code{CRAM}, \code{surfactant}, ...).}
+
+\item{...}{Reserved for future extensions.}
 }
 \value{
-A data.table containing additional columns having information on formula categories
+A \code{data.table} containing the original input plus additional
+molecular formula category information.
 }
 \description{
-Annotate molecular formulas categories using \code{ume::known_mf}.
-Join molecular formula data and metadata about known formulas
-(e.g. annotate carboxylic-rich alicyclic molecules; CRAM).
-The name of the molecular formula column will be set to "mf".
+Annotate molecular formulas using metadata from \code{ume::known_mf}.
 
-This function works with:
+The function joins molecular formulas with predefined molecular formula
+categories such as:
+
 \itemize{
-\item a \strong{vector} of molecular formulas: returns a 2-column \code{data.table(mf, categories)}
-\item a \strong{data.table} with a formula column: returns the table with an added \code{categories} column
+\item \code{CRAM}
+\item \code{marine_dom}
+\item \code{surfactant}
+\item \code{peptide}
+\item \code{nucleotide}
 }
+
+Categories are controlled through \code{ume::ume_name_dictionary}
+using entries with:
+
+\preformatted{
+semantic_type == "formula_category"
+}
+
+This allows centralized management of active categories and labels.
+
+The function works with:
+
+\itemize{
+\item character vectors of molecular formulas,
+\item \code{data.frame}s,
+\item and \code{data.table}s.
+}
+}
+\details{
+Add metainformation derived from ume::known_mf
+
+Molecular formulas are matched against \code{known_mf}.
+
+If \code{wide = FALSE} (default), matching categories are returned as a
+comma-separated character column named \code{categories}.
+
+If \code{wide = TRUE}, one numeric column per category is returned
+(\code{CRAM}, \code{surfactant}, ...).
+
+Category selection is dynamically controlled through
+\code{ume::ume_name_dictionary}, allowing centralized management of
+known molecular formula categories.
 }
 \examples{
-add_known_mf(mfd = mf_data_demo)
+
+\dontshow{
+old_threads <- data.table::setDTthreads(1)
+}
+
+# Character vector input
+add_known_mf(
+  c("C10H12O5", "C20H30O10")
+)
+
+# Molecular formula table
+add_known_mf(
+  mfd = mf_data_demo
+)
+
+# Wide format
+add_known_mf(
+  mfd = mf_data_demo,
+  wide = TRUE
+)
+
+\dontshow{
+data.table::setDTthreads(old_threads)
+}
+
 }
 \references{
 \strong{CRAM}
+
 Hertkorn N., Benner R., Frommberger M., Schmitt-Kopplin P., Witt M.,
-Kaiser K., Kettrup A., Hedges J.I. (2006). Characterization of a major
-refractory component of marine dissolved organic matter.
+Kaiser K., Kettrup A., Hedges J.I. (2006).
+Characterization of a major refractory component of marine dissolved
+organic matter.
 \emph{Geochimica et Cosmochimica Acta}, \strong{70}, 2990-3010.
 \doi{10.1016/j.gca.2006.03.021}
+
 \strong{Surfactants}
+
 Lechtenfeld O.J., Koch B.P., Gasparovic B., Frka S., Witt M.,
-Kattner G. (2013). The influence of salinity on the molecular and
-optical properties of surface microlayers in a karstic estuary.
-Marine Chemistry, 150, 25-38.
+Kattner G. (2013).
+The influence of salinity on the molecular and optical properties of
+surface microlayers in a karstic estuary.
+\emph{Marine Chemistry}, \strong{150}, 25-38.
 \doi{10.1016/j.marchem.2013.01.006}
 
 \strong{Ideg}
-Flerus R., Lechtenfeld O.J., Koch B.P., McCallister S.L., Schmitt-Kopplin P.,
-Benner R., Kaiser K., Kattner G. (2012). A molecular perspective on
-the ageing of marine dissolved organic matter. \emph{Biogeosciences}, \strong{9},
-1935-1955.
+
+Flerus R., Lechtenfeld O.J., Koch B.P., McCallister S.L.,
+Schmitt-Kopplin P., Benner R., Kaiser K., Kattner G. (2012).
+A molecular perspective on the ageing of marine dissolved organic matter.
+\emph{Biogeosciences}, \strong{9}, 1935-1955.
 \doi{10.5194/bg-9-1935-2012}
 
 \strong{iTerr}
+
 Medeiros P.M., Seidel M., Niggemann J., Spencer R.G.M., Hernes P.J.,
 Yager P.L., Miller W.L., Dittmar T., Hansell D.A. (2016).
-A novel molecular approach for tracing terrigenous dissolved organic matter
-into the deep ocean. \emph{Global Biogeochemical Cycles}, \strong{30}, 689-699.
+A novel molecular approach for tracing terrigenous dissolved organic
+matter into the deep ocean.
+\emph{Global Biogeochemical Cycles}, \strong{30}, 689-699.
 \doi{10.1002/2015gb005320}
 }
 \seealso{
-Other Formula assignment: 
-\code{\link{calc_eval_params}()},
-\code{\link{check_formula_library}()},
-\code{\link{eval_isotopes}()},
-\code{\link{ume_assign_formulas}()}
+Other Formula assignment:
+\code{\link[=calc_eval_params]{calc_eval_params()}},
+\code{\link[=check_formula_library]{check_formula_library()}},
+\code{\link[=eval_isotopes]{eval_isotopes()}},
+\code{\link[=ume_assign_formulas]{ume_assign_formulas()}}
 }
 \author{
 Boris P. Koch

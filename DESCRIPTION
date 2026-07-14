@@ -1,7 +1,7 @@
 Package: ume
 Title: Ultrahigh-Resolution Mass Spectrometry Data Evaluation for
         Complex Organic Matter
-Version: 1.6.1
+Version: 1.7.1
 Authors@R: c(
     person("Boris", "Koch",
            email = "boris.koch@awi.de",
@@ -10,6 +10,9 @@ Authors@R: c(
     person("Stephan", "Frickenhaus",
            role = "ctb",
            comment = c(ORCID = "0000-0002-0356-9791")),
+    person("Shuxian", "Gao",
+           role = "ctb",
+           comment = c(ORCID = "0009-0004-7819-7525")),
     person("Oliver", "Lechtenfeld",
            role = "ctb",
            comment = c(ORCID = "0000-0001-5313-6014")),
@@ -27,27 +30,32 @@ Description: Provides tools for assigning molecular formulas from exact masses
     molecular formula data and includes utilities for calculating common 
     molecular parameters (e.g., double bond equivalents, DBE). A graphical 
     user interface is available via the 'shiny'-based 'ume' application.
-URL: https://gitlab.awi.de/bkoch/ume, https://ume.awi.de/,
+URL: https://gitlab.awi.de/bkoch/ume, https://github.com/boriskoch/ume,
+        https://doi.org/10.5281/zenodo.20108477,
         https://www.awi.de/en/ume
 Depends: R (>= 4.2.0)
-Imports: data.table, ggplot2, plotly, vegan, viridis, jsonlite
+Imports: data.table, ggplot2 (>= 3.5.0), plotly, vegan, viridis,
+        jsonlite
 License: MIT + file LICENSE
 Encoding: UTF-8
 LazyData: true
 LazyDataCompression: xz
-RoxygenNote: 7.3.3
-Suggests: rmarkdown, pander, knitr, testthat (>= 3.0.0), xml2, pdftools
+Suggests: rmarkdown, knitr, testthat (>= 3.0.0), xml2, pdftools,
+        KEGGREST, zCompositions
 VignetteBuilder: knitr
 Config/testthat/edition: 3
+Config/roxygen2/version: 8.0.0
+RoxygenNote: 8.0.0
 NeedsCompilation: no
-Packaged: 2026-05-09 15:04:24 UTC; bokoc
+Packaged: 2026-07-14 05:07:36 UTC; bkoch
 Author: Boris Koch [aut, cre] (ORCID: <https://orcid.org/0000-0002-8453-731X>),
   Stephan Frickenhaus [ctb] (ORCID:
     <https://orcid.org/0000-0002-0356-9791>),
+  Shuxian Gao [ctb] (ORCID: <https://orcid.org/0009-0004-7819-7525>),
   Oliver Lechtenfeld [ctb] (ORCID:
     <https://orcid.org/0000-0001-5313-6014>),
   Tim Leefmann [ctb] (ORCID: <https://orcid.org/0000-0002-5784-8657>),
   Fabian Moye [ctb] (ORCID: <https://orcid.org/0000-0002-4632-5033>)
 Maintainer: Boris Koch <boris.koch@awi.de>
 Repository: CRAN
-Date/Publication: 2026-05-09 16:00:02 UTC
+Date/Publication: 2026-07-14 05:40:02 UTC

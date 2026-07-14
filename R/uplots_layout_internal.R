@@ -140,7 +140,7 @@ uplots_add_ume_label <- function(
 #' @description
 #' Internal helper that replaces variable names used inside UME (e.g. `"oc"`,
 #' `"rel_int"`, `"n_assignments"`, `"wa(O/C)"`, etc.) with corresponding
-#' human-readable labels based on the lookup table `nice_labels_dt`.
+#' human-readable labels based on the lookup table `ume_name_dictionary`.
 #'
 #' Intended for internal use by UME plotting functions. Not exported.
 #'
@@ -150,9 +150,9 @@ uplots_add_ume_label <- function(
 #' @param colour Optional string. Name used for legend color scaling.
 #' @param fill Optional string. Name used for fill aesthetics.
 #' @param size Optional string. Name used for size legend.
-#' @param label_table Data table containing `name_pattern` (regex) and
-#'   `name_substitute` (replacement).
-#'   Defaults to `ume::nice_labels_dt`.
+#' @param label_table Data table containing `label` (regex) and
+#'   `nice_label` (replacement).
+#'   Defaults to `ume::ume_name_dictionary`.
 #'
 #' @return A ggplot object with updated labels where matched.
 #'
@@ -161,11 +161,11 @@ uplots_add_ume_label <- function(
 uplots_map_labels <- function(
     p,
     x = NULL, y = NULL, colour = NULL, fill = NULL, size = NULL,
-    label_table = ume::nice_labels_dt
+    label_table = ume::ume_name_dictionary
 ) {
   map_one <- function(var) {
     if (is.null(var)) return(NULL)
-    hit <- label_table[name_pattern == var, name_substitute]
+    hit <- label_table[label == var, nice_label]
     if (length(hit) == 0) var else hit[1]
   }
 
@@ -232,16 +232,17 @@ uplots_map_labels <- function(
 #   quantities such as DBE or frequency counts.
 #' @param x_npc_logo,y_npc_logo NPC coordinates for logo placement.
 #' @param x_npc_label,y_npc_label NPC coordinates for label placement.
+#' @param x_label_angle Controls the orientation of labels on a discrete
+#'   x-axis. Use `"auto"` to choose the angle based on the number and length
+#'   of labels, or supply a numeric angle between 0 and 90 degrees.
+#'   Default is `"auto"`.
 # @param plotly Logical. Return plotly object?
 #' @param interactive Logical. Return plotly object?
 #' @param ... Additional arguments:
 #'   - base_size, base_family (theme)
 #'   - size_dots
-#'
 #' @keywords internal
-#' Internal wrapper for consistent UME plot styling
-#'
-#' @keywords internal
+
 uplot_wrapper <- function(
     p,
     title       = NULL,
@@ -262,12 +263,17 @@ uplot_wrapper <- function(
     x_npc_label = 0.03,
     y_npc_label = 0.08,
     map_labels  = NULL,
+    x_label_angle = "auto",
     plotly      = FALSE,
     interactive = FALSE,
     ...
 ) {
 
+  interactive <- isTRUE(interactive) || isTRUE(plotly)
+
   dots <- list(...)
+
+  dict <- get("ume_name_dictionary", envir = asNamespace("ume"))
 
   colour_scale <- match.arg(colour_scale)
 
@@ -302,7 +308,7 @@ uplot_wrapper <- function(
 
   if (has_colour) {
 
-    # base label from nice_labels_dt, based on the semantic variable name
+    # base label from ume_name_dictionary, based on the semantic variable name
     colour_base_label <- uplots_map_labels(
       ggplot2::ggplot(),
       colour = map_labels$colour
@@ -470,6 +476,100 @@ uplot_wrapper <- function(
     }
   }
 
+
+  # ============================================================================
+  # 4c. DISCRETE X-AXIS LABEL ORIENTATION
+  # ============================================================================
+
+  resolve_x_label_angle <- function(values, angle) {
+
+    # Explicit numeric angle supplied by the user
+    if (is.numeric(angle)) {
+
+      if (length(angle) != 1L ||
+          is.na(angle) ||
+          !is.finite(angle) ||
+          angle < 0 ||
+          angle > 90) {
+        stop(
+          "'x_label_angle' must be 'auto' or a numeric value between 0 and 90.",
+          call. = FALSE
+        )
+      }
+
+      return(angle)
+    }
+
+    # Character input must be exactly "auto"
+    if (!is.character(angle) ||
+        length(angle) != 1L ||
+        !identical(angle, "auto")) {
+      stop(
+        "'x_label_angle' must be 'auto' or a numeric value between 0 and 90.",
+        call. = FALSE
+      )
+    }
+
+    labels <- unique(as.character(values))
+    labels <- labels[!is.na(labels) & nzchar(labels)]
+
+    if (length(labels) == 0L) {
+      return(0)
+    }
+
+    n_labels <- length(labels)
+    max_length <- max(nchar(labels))
+
+    if (n_labels <= 6L && max_length <= 10L) {
+      return(0)
+    }
+
+    if (n_labels <= 12L && max_length <= 18L) {
+      return(45)
+    }
+
+    90
+  }
+
+  x_var <- all.vars(p$mapping$x)[1]
+
+  if (!is.null(x_var) && x_var %in% names(p$data)) {
+
+    x_values <- p$data[[x_var]]
+
+    is_discrete_x <- is.factor(x_values) ||
+      is.character(x_values) ||
+      is.logical(x_values)
+
+    if (is_discrete_x) {
+
+      angle_x <- resolve_x_label_angle(
+        values = x_values,
+        angle = x_label_angle
+      )
+
+      if (angle_x == 0) {
+        hjust_x <- 0.5
+        vjust_x <- 0.5
+      } else if (angle_x < 90) {
+        hjust_x <- 1
+        vjust_x <- 1
+      } else {
+        hjust_x <- 1
+        vjust_x <- 0.5
+      }
+
+      p <- p +
+        ggplot2::theme(
+          axis.text.x = ggplot2::element_text(
+            angle = angle_x,
+            hjust = hjust_x,
+            vjust = vjust_x
+          )
+        )
+    }
+  }
+
   # ============================================================================
   # 5. POINT SIZE HANDLING
   # ============================================================================
@@ -528,8 +628,13 @@ uplot_wrapper <- function(
     if (length(hover_vars) > 0) {
 
       get_nice_label <- function(x) {
-        hit <- nice_labels_dt[name_pattern == x, name_substitute]
-        if (length(hit) == 0) x else hit[1]
+        hit <- dict[["nice_label"]][dict[["label"]] == x]
+
+        if (length(hit) == 0 || is.na(hit[1]) || !nzchar(hit[1])) {
+          x
+        } else {
+          hit[1]
+        }
       }
 
       hover_text <- apply(
@@ -566,9 +671,9 @@ uplot_wrapper <- function(
 
 
 
-.uplots_nice_label <- function(var, label_table = ume::nice_labels_dt) {
+.uplots_nice_label <- function(var, label_table = ume::ume_name_dictionary) {
   if (is.null(var)) return(NULL)
-  hit <- label_table[name_pattern == var, name_substitute]
+  hit <- label_table[label == var, nice_label]
   if (length(hit) == 0) var else hit[1]
 }
 

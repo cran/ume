@@ -89,7 +89,7 @@ create_ume_formula_library <- function(max_formula,
 
   max_dt <- convert_molecular_formula_to_data_table(max_formula, table_format = "long")
   #setDT(max_dt)
-  setnames(max_dt, "count", "max_count",skip_absent = T)
+  setnames(max_dt, "count", "max_count", skip_absent = TRUE)
 
   min_dt <- convert_molecular_formula_to_data_table(min_formula, table_format = "long")
   #setDT(min_dt)

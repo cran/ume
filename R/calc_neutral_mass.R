@@ -13,7 +13,6 @@
 #'
 #' @inheritParams main_docu
 #'
-#' @param mz Numeric vector of m/z values (> 0).
 #' @param pol Character: `"neg"`, `"pos"`, or `"neutral"`.
 #'
 #' @return Numeric vector of neutral masses.

@@ -13,7 +13,7 @@ the \code{isotope} column of \code{ume::masses}; values are integers representin
 counts per formula.}
 
 \item{...}{
-  Arguments passed on to \code{\link[=uplot_wrapper]{uplot_wrapper}}
+  Arguments passed on to \code{\link{uplot_wrapper}}
   \describe{
     \item{\code{title}}{Optional character string. Plot title. Set \code{title_show = FALSE}
 to suppress the title entirely.}
@@ -39,6 +39,10 @@ variables and a discrete scale for categorical variables.
 }}
     \item{\code{x_npc_logo,y_npc_logo}}{NPC coordinates for logo placement.}
     \item{\code{x_npc_label,y_npc_label}}{NPC coordinates for label placement.}
+    \item{\code{x_label_angle}}{Controls the orientation of labels on a discrete
+x-axis. Use \code{"auto"} to choose the angle based on the number and length
+of labels, or supply a numeric angle between 0 and 90 degrees.
+Default is \code{"auto"}.}
     \item{\code{interactive}}{Logical. Return plotly object?}
     \item{\code{plotly}}{Logical. If TRUE, return interactive plotly object.}
     \item{\code{size_dots}}{Numeric. Size of the dots in the plot (default = 0.5).}
@@ -75,26 +79,26 @@ from a chemical point of view.
 \doi{10.1007/s00216-014-8249-y}
 }
 \seealso{
-Other uplots: 
-\code{\link{uplot_cluster}()},
-\code{\link{uplot_cvm}()},
-\code{\link{uplot_dbe_vs_c}()},
-\code{\link{uplot_dbe_vs_ma}()},
-\code{\link{uplot_dbe_vs_o}()},
-\code{\link{uplot_freq_ma}()},
-\code{\link{uplot_freq_vs_ppm}()},
-\code{\link{uplot_hc_vs_m}()},
-\code{\link{uplot_heteroatoms}()},
-\code{\link{uplot_isotope_precision}()},
-\code{\link{uplot_kmd}()},
-\code{\link{uplot_lcms}()},
-\code{\link{uplot_ma_vs_mz}()},
-\code{\link{uplot_ms}()},
-\code{\link{uplot_n_mf_per_sample}()},
-\code{\link{uplot_pca}()},
-\code{\link{uplot_ratios}()},
-\code{\link{uplot_reproducibility}()},
-\code{\link{uplot_ri_vs_sample}()},
-\code{\link{uplot_vk}()}
+Other uplots:
+\code{\link[=uplot_cluster]{uplot_cluster()}},
+\code{\link[=uplot_cvm]{uplot_cvm()}},
+\code{\link[=uplot_dbe_vs_c]{uplot_dbe_vs_c()}},
+\code{\link[=uplot_dbe_vs_ma]{uplot_dbe_vs_ma()}},
+\code{\link[=uplot_dbe_vs_o]{uplot_dbe_vs_o()}},
+\code{\link[=uplot_freq_ma]{uplot_freq_ma()}},
+\code{\link[=uplot_freq_vs_ppm]{uplot_freq_vs_ppm()}},
+\code{\link[=uplot_hc_vs_m]{uplot_hc_vs_m()}},
+\code{\link[=uplot_heteroatoms]{uplot_heteroatoms()}},
+\code{\link[=uplot_isotope_precision]{uplot_isotope_precision()}},
+\code{\link[=uplot_kmd]{uplot_kmd()}},
+\code{\link[=uplot_lcms]{uplot_lcms()}},
+\code{\link[=uplot_ma_vs_mz]{uplot_ma_vs_mz()}},
+\code{\link[=uplot_ms]{uplot_ms()}},
+\code{\link[=uplot_n_mf_per_sample]{uplot_n_mf_per_sample()}},
+\code{\link[=uplot_pca]{uplot_pca()}},
+\code{\link[=uplot_ratios]{uplot_ratios()}},
+\code{\link[=uplot_reproducibility]{uplot_reproducibility()}},
+\code{\link[=uplot_ri_vs_sample]{uplot_ri_vs_sample()}},
+\code{\link[=uplot_vk]{uplot_vk()}}
 }
 \concept{uplots}

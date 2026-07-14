@@ -4,15 +4,12 @@
 #'
 #' @description
 #' Generates a UME-style scatter plot showing mass accuracy (`ppm`)
-#' versus mass-to-charge ratio (`m/z`).
-#'
-#' Summary statistics (median, 2.5% and 97.5% quantiles) are displayed
-#' as horizontal reference lines and an annotation panel.
-#'
-#' The plot is returned as a **ggplot2 object** by default, with optional
-#' **plotly** conversion for interactivity.
+#' versus mass-to-charge ratio (`m/z`). Summary statistics (median, 2.5%
+#' and 97.5% quantiles) are displayed as horizontal reference lines and
+#' an annotation panel.
 #'
 #' @inheritParams main_docu
+#' @inheritDotParams uplot_wrapper
 #'
 #' @param ma_col Character. Column containing mass accuracy (ppm).
 #'
@@ -21,85 +18,50 @@
 #' @examples
 #' uplot_ma_vs_mz(mf_data_demo, ma_col = "ppm")
 #'
-#' @import data.table
-#' @import ggplot2
-#' @importFrom plotly ggplotly
-#'
 #' @export
-uplot_ma_vs_mz <- function(mfd,
-                           ma_col = "ppm",
-                           logo = FALSE,
-                           plotly = FALSE,
-                           ...) {
+uplot_ma_vs_mz <- function(
+    mfd,
+    ma_col = "ppm",
+    plotly = FALSE,
+    ...
+) {
 
-  #---------------------------
-  # 1. Basic column validation
-  #---------------------------
-  if (!"mz" %in% names(mfd))
-    stop("Column 'mz' is missing in mfd.")
+  .aes_map <- list(x = "mz", y = ma_col)
 
-  if (!ma_col %in% names(mfd))
-    stop("Column '", ma_col, "' not found in mfd.")
-
-  df <- as.data.table(mfd)[, .(mz, ppm = get(ma_col))]
-
-  # Remove NA
-  df <- df[is.finite(mz) & is.finite(ppm)]
-
-  #---------------------------
-  # 2. Summary statistics
-  #---------------------------
-  med_ppm  <- median(df$ppm)
-  q025_ppm <- quantile(df$ppm, 0.025)
-  q975_ppm <- quantile(df$ppm, 0.975)
-
-  #---------------------------
-  # 3. ggplot construction
-  #---------------------------
-  p <- ggplot(df, aes(x = mz, y = ppm)) +
-    geom_point(alpha = 0.7, size = 1.8, colour = "#0067a5") +
-    geom_hline(yintercept = med_ppm,  linetype = "solid",  colour = "red",  linewidth = 0.6) +
-    geom_hline(yintercept = q025_ppm, linetype = "dashed", colour = "grey40", linewidth = 0.4) +
-    geom_hline(yintercept = q975_ppm, linetype = "dashed", colour = "grey40", linewidth = 0.4) +
-    labs(
-      title = "Mass Accuracy vs m/z",
-      x = "m/z",
-      y = "Mass accuracy (ppm)"
-    ) +
-    theme_minimal(base_size = 14) +
-    theme(
-      axis.title = element_text(size = 14),
-      axis.text  = element_text(size = 12)
-    )
-
-  # Add statistics panel (top-left)
-  info_txt <- sprintf(
-    "Median: %.2f ppm\n2.5%%: %.2f ppm\n97.5%%: %.2f ppm",
-    med_ppm, q025_ppm, q975_ppm
+  .uplots_require_columns(
+    mfd,
+    required = unique(unlist(.aes_map)),
+    fun_name = "uplot_ma_vs_mz()"
   )
 
-  p <- p +
-    annotate(
-      "text",
-      x = min(df$mz, na.rm = TRUE),
-      y = max(df$ppm, na.rm = TRUE),
-      label = info_txt,
-      hjust = 0, vjust = 1,
-      size = 4,
-      color = "black"
+  mfd_plot <- mfd[is.finite(mz) & is.finite(get(ma_col)), .(mz, ppm = get(ma_col))]
+
+  med_ppm  <- stats::median(mfd_plot$ppm)
+  q025_ppm <- stats::quantile(mfd_plot$ppm, 0.025)
+  q975_ppm <- stats::quantile(mfd_plot$ppm, 0.975)
+
+  p <- ggplot2::ggplot(mfd_plot, ggplot2::aes(x = mz, y = ppm)) +
+    ggplot2::geom_point(alpha = 0.7, size = 1.8, colour = "#0067a5") +
+    ggplot2::geom_hline(yintercept = med_ppm,  colour = "red",   linewidth = 0.6) +
+    ggplot2::geom_hline(yintercept = q025_ppm, colour = "grey40", linetype = "dashed", linewidth = 0.4) +
+    ggplot2::geom_hline(yintercept = q975_ppm, colour = "grey40", linetype = "dashed", linewidth = 0.4) +
+    ggplot2::annotate(
+      "label",
+      x = min(mfd_plot$mz, na.rm = TRUE),
+      y = max(mfd_plot$ppm, na.rm = TRUE),
+      label = sprintf("Median: %.2f ppm\n2.5%%: %.2f ppm\n97.5%%: %.2f ppm",
+                      med_ppm, q025_ppm, q975_ppm),
+      hjust = 0, vjust = 1, size = 4,
+      fill = "white", alpha = 0.75, linewidth = 0
     )
 
-  # Optional logo
-  if (logo) {
-    p <- p + labs(caption = "UltraMassExplorer")
-  }
-
-  #---------------------------
-  # 4. Optional: convert to plotly
-  #---------------------------
-  if (plotly) {
-    return(plotly::ggplotly(p))
-  }
+  p <- uplot_wrapper(
+    p,
+    title      = "Mass Accuracy vs m/z",
+    map_labels = .aes_map,
+    plotly     = plotly,
+    ...
+  )
 
   return(p)
 }

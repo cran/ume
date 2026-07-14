@@ -7,7 +7,8 @@
 calc_neutral_mass(mz, pol = c("neg", "pos", "neutral"), ...)
 }
 \arguments{
-\item{mz}{Numeric vector of m/z values (> 0).}
+\item{mz}{String. Name of the column that contains mass-to-charge information
+(default: \code{"mz"}).}
 
 \item{pol}{Character: \code{"neg"}, \code{"pos"}, or \code{"neutral"}.}
 
@@ -32,17 +33,17 @@ calc_neutral_mass(199.32, pol = "neg")
 
 }
 \seealso{
-Other calculations: 
-\code{\link{calc_data_summary}()},
-\code{\link{calc_dbe}()},
-\code{\link{calc_eval_params}()},
-\code{\link{calc_exact_mass}()},
-\code{\link{calc_ideg}()},
-\code{\link{calc_ma}()},
-\code{\link{calc_nm}()},
-\code{\link{calc_norm_int}()},
-\code{\link{calc_number_assignment}()},
-\code{\link{calc_number_occurrence}()},
-\code{\link{calc_recalibrate_ms}()}
+Other calculations:
+\code{\link[=calc_data_summary]{calc_data_summary()}},
+\code{\link[=calc_dbe]{calc_dbe()}},
+\code{\link[=calc_eval_params]{calc_eval_params()}},
+\code{\link[=calc_exact_mass]{calc_exact_mass()}},
+\code{\link[=calc_ideg]{calc_ideg()}},
+\code{\link[=calc_ma]{calc_ma()}},
+\code{\link[=calc_nm]{calc_nm()}},
+\code{\link[=calc_norm_int]{calc_norm_int()}},
+\code{\link[=calc_number_assignment]{calc_number_assignment()}},
+\code{\link[=calc_number_occurrence]{calc_number_occurrence()}},
+\code{\link[=calc_recalibrate_ms]{calc_recalibrate_ms()}}
 }
 \concept{calculations}

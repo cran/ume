@@ -65,8 +65,9 @@ uplot_dbe_minus_o_freq <- function(
   p <- uplot_wrapper(
     p,
     map_labels = .aes_map,
-    x_npc_logo = 1.1,
-    ...
+    x_npc_logo = 1.1
+    # ,
+    # ...
   )
 
   p

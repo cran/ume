@@ -27,7 +27,7 @@ test_that("Test the entire UME data pipeline", {
     mfd = mfd,
     blank_file_ids = c(1),
     blank_prevalence = 0.5,
-    verbose = F
+    verbose = FALSE
   ))
   expect_equal(nrow(mfd_filt), 9073)
 

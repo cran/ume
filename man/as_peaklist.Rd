@@ -42,8 +42,9 @@ removes invalid rows, validates schema, and assigns the UME peaklist class.
 Creates a standardized \code{data.table} ready for formula assignment.
 }
 \seealso{
-Other check ume objects: 
-\code{\link{check_formula_library}()},
-\code{\link{check_mfd}()}
+Other check ume objects:
+\code{\link[=as_mfd]{as_mfd()}},
+\code{\link[=check_formula_library]{check_formula_library()}},
+\code{\link[=check_mfd]{check_mfd()}}
 }
 \concept{check ume objects}

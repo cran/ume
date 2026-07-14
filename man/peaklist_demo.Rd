@@ -32,13 +32,12 @@ of North Sea water, and three Arctic fjord samples as triplicates.
 data(peaklist_demo)
 }
 \seealso{
-Other ume data: 
+Other ume data:
 \code{\link{known_mf}},
 \code{\link{lib_demo}},
 \code{\link{masses}},
 \code{\link{mf_data_demo}},
-\code{\link{nice_labels_dt}},
-\code{\link{tab_ume_labels}}
+\code{\link{ume_name_dictionary}}
 }
 \concept{ume data}
 \keyword{datasets}

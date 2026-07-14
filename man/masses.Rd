@@ -7,10 +7,8 @@
 \format{
 A data.table having 288 rows and 23 variables:
 \describe{
-\item{element}{Element symbol in lower case}
+\item{label}{Element symbol including nominal isotopic mass}
 \item{symbol}{Element symbol in upper case}
-\item{isotope}{Isotope symbol in lower case}
-\item{label}{Isotope symbol in upper case}
 \item{nm}{Nominal mass of the isotope}
 \item{exact_mass}{Exact mass of the isotope}
 \item{mole_fraction}{Mole fraction compared to all isotopes of an element}
@@ -40,13 +38,12 @@ by the classification division of the U. S. patent office.
 \doi{10.1021/ja02046a005}
 }
 \seealso{
-Other ume data: 
+Other ume data:
 \code{\link{known_mf}},
 \code{\link{lib_demo}},
 \code{\link{mf_data_demo}},
-\code{\link{nice_labels_dt}},
 \code{\link{peaklist_demo}},
-\code{\link{tab_ume_labels}}
+\code{\link{ume_name_dictionary}}
 }
 \concept{ume data}
 \keyword{datasets}

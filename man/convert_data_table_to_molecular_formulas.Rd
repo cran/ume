@@ -78,9 +78,9 @@ by the classification division of the U. S. patent office.
 \doi{10.1021/ja02046a005}
 }
 \seealso{
-Other molecular formula functions: 
-\code{\link{check_neutral_mf}()},
-\code{\link{convert_molecular_formula_to_data_table}()}
+Other molecular formula functions:
+\code{\link[=check_neutral_mf]{check_neutral_mf()}},
+\code{\link[=convert_molecular_formula_to_data_table]{convert_molecular_formula_to_data_table()}}
 }
 \concept{molecular formula functions}
 \keyword{chemistry}

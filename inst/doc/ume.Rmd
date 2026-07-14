@@ -30,14 +30,14 @@ on.exit(options(old_opts), add = TRUE)
 
 [![UltraMassExplorer - UME](../man/figures/ume_cover.jpg){width="296"}](https://www.awi.de/en/ume)
 
-*UltraMassExplorer* (`ume`) is a package that uses exact molecular masses (derived from high-resolution mass spectrometry) to assign molecular formulas. UME provides tools to evaluate and visualize results (details described in [Leefmann et al. 2019](https://analyticalsciencejournals.onlinelibrary.wiley.com/doi/abs/10.1002/rcm.8315)). UME is also available as a graphical user interface via a [UME R Shiny App](https://www.awi.de/en/ume).
+*UltraMassExplorer* (`ume`) provides a comprehensive workflow for ultrahigh-resolution mass spectrometry data analysis of complex organic matter. The package has been under active development since 2019 and comprises about 70 documented functions and
+supports workflows to calibrate, normalize, evaluate and visualize molecular formula results (details described in [Leefmann et al. 2019](https://analyticalsciencejournals.onlinelibrary.wiley.com/doi/abs/10.1002/rcm.8315)). UME is also available as a graphical user interface via a [UME R Shiny App](https://www.awi.de/en/ume).
 
 ---
 
 ```{r install, eval=TRUE, echo=FALSE, warning=FALSE, message=FALSE}
 
 library(ume)
-library(pander)
 #library(formatR)
 
 # knitr::opts_chunk$set(
@@ -76,9 +76,9 @@ lib <- download_library("lib_02.rds", dest = paste0(dirname(getwd()), "/lib_02.r
 
 ```
 
-If you provide a local path with the argument `dest = `, the download will be performed only once. Thereafter the local copy will be loaded.
+If you provide a local path with the argument `dest = `, the download will be performed only once. After the first download, the local copy will be used.
 
-For quick-starting the demo library (`ume::lib_demo`) can be used.
+For quick-starting, the demo library (`ume::lib_demo`) can be used.
 
 ## 1. Overview UME data workflow
 
@@ -96,18 +96,18 @@ For quick-starting the demo library (`ume::lib_demo`) can be used.
 
 #### Formula assignment and calculation of evaluation parameters
 
-```{r example_short1, eval = F, warning=FALSE}
+```{r example_short1, eval = FALSE, warning=FALSE}
 
   mfd <- ume_assign_formulas(pl = peaklist_demo,
                              formula_library = lib, 
                              pol = "neg", 
                              ma_dev = 0.5, 
-                             remove_isotopes = T)
+                             remove_isotopes = TRUE)
 ```
 
 #### Formula filtering (subsetting) and normalization
 
-```{r example_short2, eval = F, warning=FALSE}
+```{r example_short2, eval = FALSE, warning=FALSE}
 
   mfd_filt <- ume_filter_formulas(
     mfd = mfd,
@@ -125,7 +125,7 @@ For quick-starting the demo library (`ume::lib_demo`) can be used.
     )
 ```
 
-```{r function_arguments, eval = F, warning = F, echo = F}
+```{r function_arguments, eval = FALSE, warning = FALSE, echo = FALSE}
   args(ume::filter_mf_data)
   args(ume::filter_int)
   
@@ -136,7 +136,7 @@ For quick-starting the demo library (`ume::lib_demo`) can be used.
 
 ### Alternatively, the workflow can be performed in single steps:
 
-```{r example_long, eval = F, echo = TRUE}
+```{r example_long, eval = FALSE, echo = TRUE}
 # Step 1: Assign formulas (checks the peaklist format and calculates neutral masses and mass accuracy)
   # calc_neutral_mass() and calc_ma_abs()
   mfd <- assign_formulas(pl = ume::peaklist_demo, formula_library = ume::lib_demo,
@@ -179,7 +179,7 @@ For quick-starting the demo library (`ume::lib_demo`) can be used.
 
 # Alternative using pipe operator:
   mf_data_demo |>
-    eval_isotopes(remove_isotopes = T) |>
+    eval_isotopes(remove_isotopes = TRUE) |>
     calc_eval_params() |>
     add_known_mf() |>
     order_columns()
@@ -193,8 +193,8 @@ For quick-starting the demo library (`ume::lib_demo`) can be used.
 
 # Mass spectrum
   uplot_ms(pl = ume::peaklist_demo, label = "file", 
-           plotly = T,
-           logo = F)
+           plotly = TRUE,
+           logo = FALSE)
 
 # Multivariate statistics
   # Multi-dimensional scaling:
@@ -218,8 +218,8 @@ For quick-starting the demo library (`ume::lib_demo`) can be used.
 # Precision isotope abundance
   uplot_isotope_precision(mfd = ume::mf_data_demo, 
                           z_var = "nsp_tot", 
-                          tf = F, 
-                          interactive = T, logo = T) 
+                          tf = FALSE, 
+                          interactive = TRUE, logo = TRUE) 
 
 # Carbon versus mass
   uplot_cvm(mfd = mf_data_demo, z_var = "co_tot", interactive = TRUE)
@@ -230,7 +230,7 @@ For quick-starting the demo library (`ume::lib_demo`) can be used.
 
 Automated calibration can be performed with existing calibration lists stored in ume::known_mf. The function "ume::calc_recalibrate_ms" assigns calibrants to the peak list and analyses the mass accuracy. Three outlier tests are performed and only those assigned calibrants that pass all three tests are used for recalibration. The recalibration is based on a linear model. The function output is a list object that contains a summary on calibrants and figures that compare the calibration status before and after recalibration. For example:
 
-```{r eval = F, warning=FALSE}
+```{r eval = FALSE, warning=FALSE}
 output_recal <- calc_recalibrate_ms(
   pl = peaklist_demo[file != "Blank"],
   calibr_list = "marine_dom",
@@ -301,7 +301,7 @@ Column names are explained here:
 `?ume::peaklist_demo`
 
 ```{r example_peaklist, results = "asis", warning=FALSE, echo = FALSE}
-  pander::pandoc.table(peaklist_demo[1:3], digits = 8)
+  knitr::kable(peaklist_demo[1:3], digits = 8)
 ```
 
 ### Isotopic masses
@@ -314,7 +314,7 @@ Isotope information of all elements:
 
 ```{r, results = "asis", echo = FALSE}
 cols <- names(masses)[!names(masses) %in% c("valence2")]
-pander::pandoc.table(masses[1:3, ..cols], digits = 8)
+knitr::kable(masses[1:3, ..cols], digits = 8)
 ```
 
 Column names are explained here:
@@ -337,7 +337,7 @@ Demo formula library:
 
 ```{r, results = "asis", echo = FALSE}
 
-pander::pandoc.table(ume::lib_demo[1:3], digits = 10)
+knitr::kable(ume::lib_demo[1:3], digits = 10)
 
 ```
 
@@ -345,13 +345,13 @@ Column names are explained here:
 
 `?ume::lib_demo`
 
-#### Using External UME Formula Libraries
+#### Using Pre-defined UME Formula Libraries
 
 The UME package provides high-resolution molecular formula libraries that are
 too large to ship with the CRAN package itself (20–130 MB).  
 These libraries are openly available through Zenodo at:
 
-**https://doi.org/10.5281/zenodo.17606457**
+Zenodo DOI: <https://doi.org/10.5281/zenodo.17606457>
 
 UME includes a convenience function, `download_library()`, that automatically:
 
@@ -370,9 +370,9 @@ Downloaded libraries are stored by default in: `~/.ume/`
 
 #### Create your own molecular formula library
 
-It is important to consider that the formula assignment process fundamentally depends on the content of the formula library. Predefined libraries are available on the original [UME gitlab repository](https://gitlab.com/BorisKoch/ultramassexplorer/-/tree/master/lib). 
+It is important to consider that the formula assignment process fundamentally depends on the content of the formula library. 
 
-Custom libraries can also be constructed:
+Therefore, custom libraries can also be constructed:
 
 ```{r custom_library,eval = FALSE}
 
@@ -445,7 +445,7 @@ convert_molecular_formula_to_data_table("FeC10H10", isotope_default = "lightest"
 # Table to formula
 dt <- convert_molecular_formula_to_data_table(mf = c("C2[13C]H4", "C2H5OH", "C2H6O"))
 
-convert_data_table_to_molecular_formulas(mfd = dt, isotope_formulas = T)
+convert_data_table_to_molecular_formulas(mfd = dt, isotope_formulas = TRUE)
 
 ```
 
@@ -474,14 +474,34 @@ calc_isotope_pattern("C2H6O", rel_threshold = 0.01)
 
 ## 6. Package content and documentation
 
+### Github for public releases of R code
+
+-> https://github.com/boriskoch/ume
+
+
+### All package versions on Zenodo
+
+Zenodo DOI: <https://doi.org/10.5281/zenodo.20108477>
+
 ### Which version is installed and loaded?
 
 `packageVersion("ume")  ` `r packageVersion("ume")`
+
 
 ### What is new?
 
   `news(package = "ume")`
 
+
+### Complete manual
+
+```{r, eval = FALSE}
+
+vignette("ume")
+
+```
+
+-> [The UME Vignette as pdf](https://github.com/boriskoch/ume/blob/main/vignettes/vignette_ume.pdf)
 
 ## 7. UME installation
 ```{r installation, eval=FALSE}
@@ -499,4 +519,8 @@ utils::install.packages(
 )
 
 ```
+
+## 8. UME shiny app
+
+-> https://www.awi.de/en/ume
 

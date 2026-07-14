@@ -29,8 +29,8 @@ Take most prominent columns required for data evaluation first - followed by all
 order_columns(mfd = mf_data_demo)
 }
 \seealso{
-Other tools: 
-\code{\link{add_missing_element_columns}()}
+Other tools:
+\code{\link[=add_missing_element_columns]{add_missing_element_columns()}}
 }
 \concept{tools}
 \keyword{misc}

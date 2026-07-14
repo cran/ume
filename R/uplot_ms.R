@@ -7,8 +7,6 @@
 #' Optionally reduces the dataset by selecting the most abundant peaks per spectrum.
 #'
 #' @inheritParams main_docu
-#' @param pl A `data.table` containing at least columns for mass-to-charge ratio
-#'   and peak magnitude (e.g. a peak list or molecular formula data).
 #' @param mass Character. Name of the column containing mass-to-charge or mass
 #'   information (default = `"mz"`).
 #' @param peak_magnitude Character. Name of the column containing peak magnitude
@@ -22,8 +20,8 @@
 #' @return A `ggplot` object or a `plotly` object if `plotly = TRUE`.
 #'
 #' @examples
-#' uplot_ms(pl = peaklist_demo, data_reduction = 0.1, plotly = TRUE)
-#' uplot_ms(pl = peaklist_demo, data_reduction = 1, plotly = FALSE)
+#' uplot_ms(pl = peaklist_demo, data_reduction = 0.1, plotly = TRUE, label = "file")
+#' uplot_ms(pl = mf_data_demo, data_reduction = 1, plotly = FALSE, label = "file")
 #'
 #' @import data.table
 #' @import ggplot2
@@ -113,7 +111,7 @@ uplot_ms <- function(pl,
     title        = "",
     map_labels   = .aes_map,
     colour_scale = "discrete",
-    logo         = logo,
+    ume_logo     = logo,
     plotly       = plotly,
     ...
   )

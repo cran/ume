@@ -22,23 +22,30 @@ Leefmann et al. (2019). A standard library for marine dissolved organic matter i
 \item{verbose}{logical; if \code{TRUE}, show progress messages.}
 
 \item{...}{
-  Arguments passed on to \code{\link[=calc_ma_abs]{calc_ma_abs}}, \code{\link[=calc_neutral_mass]{calc_neutral_mass}}, \code{\link[=assign_formulas]{assign_formulas}}, \code{\link[=eval_isotopes]{eval_isotopes}}, \code{\link[=calc_eval_params]{calc_eval_params}}, \code{\link[=add_known_mf]{add_known_mf}}, \code{\link[=calc_norm_int]{calc_norm_int}}
+  Arguments passed on to \code{\link{calc_ma_abs}}, \code{\link{calc_neutral_mass}}, \code{\link{assign_formulas}}, \code{\link{eval_isotopes}}, \code{\link{calc_eval_params}}, \code{\link{add_known_mf}}, \code{\link{calc_norm_int}}
   \describe{
     \item{\code{m}}{Measured mass}
     \item{\code{ma_dev}}{Mass accuracy in +/- parts per million (ppm)}
-    \item{\code{mz}}{Numeric vector of m/z values (> 0).}
     \item{\code{pol}}{Character: \code{"neg"}, \code{"pos"}, or \code{"neutral"}.}
+    \item{\code{mz}}{String. Name of the column that contains mass-to-charge information
+(default: \code{"mz"}).}
     \item{\code{remove_isotopes}}{If set to TRUE (default), all entries for isotopologues are removed from mfd.
 The main isotope information for each parent ion is still maintained in the "intxy"-columns.}
     \item{\code{mfd}}{data.table with molecular formula data as derived from
 \code{ume::assign_formulas}. Column names of elements/isotopes must match names in
 the \code{isotope} column of \code{ume::masses}; values are integers representing
 counts per formula.}
-    \item{\code{mf_col}}{Name of the molecular formula column if \code{mfd} is a table (default: "mf").
-Formulas have upper case element symbols and elements in the formula are ordered according to the Hill system.}
-    \item{\code{wide}}{Logical. If TRUE, return one column per category (CRAM, surfactant, ...).
-If FALSE (default), return only a single \code{categories} column.}
-    \item{\code{known_mf}}{data.table with known molecular formulas (\code{ume::known_mf}).}
+    \item{\code{mf_col}}{Character. Name of the molecular formula column if \code{mfd}
+is a table. Default is \code{"mf"}.}
+    \item{\code{known_mf}}{A \code{data.table} containing known molecular formulas and
+their assigned categories. Default is \code{ume::known_mf}.}
+    \item{\code{category_dictionary}}{A \code{data.table} containing molecular formula
+category definitions. Default is \code{ume::ume_name_dictionary}.}
+    \item{\code{wide}}{Logical.
+
+If \code{FALSE} (default), return a single comma-separated \code{categories} column.
+
+If \code{TRUE}, create one column per category (\code{CRAM}, \code{surfactant}, ...).}
     \item{\code{ms_id}}{Character; name of the column identifying individual spectra (default: \code{"file_id"}).}
     \item{\code{peak_id}}{Character; name of the column identifying unique peaks (default: \code{"peak_id"}).}
     \item{\code{peak_magnitude}}{Character; name of the column containing peak intensity values (default: \code{"i_magnitude"}).}
@@ -60,25 +67,34 @@ args(filter_mf_data)
 args(filter_int)
 }
 \examples{
+
+\dontshow{
+old_threads <- data.table::setDTthreads(1)
+}
 ume_assign_formulas(pl = peaklist_demo, formula_library = lib_demo, pol = "neg", ma_dev = 0.2)
+
+\dontshow{
+data.table::setDTthreads(old_threads)
+}
+
 }
 \seealso{
-Other Formula assignment: 
-\code{\link{add_known_mf}()},
-\code{\link{calc_eval_params}()},
-\code{\link{check_formula_library}()},
-\code{\link{eval_isotopes}()}
+Other Formula assignment:
+\code{\link[=add_known_mf]{add_known_mf()}},
+\code{\link[=calc_eval_params]{calc_eval_params()}},
+\code{\link[=check_formula_library]{check_formula_library()}},
+\code{\link[=eval_isotopes]{eval_isotopes()}}
 
-Other Formula subsetting: 
-\code{\link{filter_int}()},
-\code{\link{filter_mass_accuracy}()},
-\code{\link{filter_mf_data}()},
-\code{\link{remove_blanks}()},
-\code{\link{subset_known_mf}()},
-\code{\link{ume_filter_formulas}()}
+Other Formula subsetting:
+\code{\link[=filter_int]{filter_int()}},
+\code{\link[=filter_mass_accuracy]{filter_mass_accuracy()}},
+\code{\link[=filter_mf_data]{filter_mf_data()}},
+\code{\link[=remove_blanks]{remove_blanks()}},
+\code{\link[=subset_known_mf]{subset_known_mf()}},
+\code{\link[=ume_filter_formulas]{ume_filter_formulas()}}
 
-Other ume wrapper: 
-\code{\link{ume_filter_formulas}()}
+Other ume wrapper:
+\code{\link[=ume_filter_formulas]{ume_filter_formulas()}}
 }
 \concept{Formula assignment}
 \concept{Formula subsetting}

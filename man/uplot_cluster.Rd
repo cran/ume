@@ -4,7 +4,15 @@
 \alias{uplot_cluster}
 \title{uplot_cluster}
 \usage{
-uplot_cluster(mfd, grp = "file_id", int_col = "norm_int", ...)
+uplot_cluster(
+  mfd,
+  grp = "file_id",
+  int_col = "norm_int",
+  dist_method = NULL,
+  hclust_method = "average",
+  scale_distance = FALSE,
+  ...
+)
 }
 \arguments{
 \item{mfd}{data.table with molecular formula data as derived from
@@ -18,7 +26,17 @@ used to aggregate results.}
 \item{int_col}{Character. The name of the column that contains the intensity values
 to be used (e.g. for clustering or color coding). Default usually is "norm_int" for normalized intensity values.}
 
-\item{...}{Additional arguments passed to methods.}
+\item{dist_method}{Character or NULL. Distance method passed to
+\code{vegan::vegdist()}. If \code{NULL}, \code{"euclidean"} is used for
+\code{int_col = "logratio_value"} and \code{"bray"} otherwise.}
+
+\item{hclust_method}{Character. Clustering method passed to \code{\link[stats:hclust]{stats::hclust()}}.
+Default is \code{"average"}.}
+
+\item{scale_distance}{Logical. If \code{TRUE}, distances are multiplied by 100.
+Default is \code{FALSE}.}
+
+\item{...}{Additional arguments passed to \code{vegan::vegdist()}.}
 }
 \value{
 A named list with two elements:
@@ -26,59 +44,82 @@ A named list with two elements:
 \describe{
 \item{\code{dendrogram}}{
 A \code{recordedplot} object containing the hierarchical clustering
-dendrogram generated from the Bray–Curtis dissimilarity matrix.
+dendrogram.
 }
 
 \item{\code{mds}}{
-A \code{plotly} object representing the two-dimensional
-Multi-Dimensional Scaling (MDS) scatter plot.
-This can be rendered interactively in HTML or converted to
-a static ggplot object if needed.
+A \code{plotly} object representing the two-dimensional MDS scatter plot.
 }
 }
-
-The function always returns a list with these two components.
 }
 \description{
-This function plots the results of a cluster analysis and a multi-dimensional scaling (MDS) plot based on the input data.
-It first creates a hierarchical cluster dendrogram using the Bray-Curtis dissimilarity index, followed by an MDS plot for dimensionality reduction.
-The function outputs both plots side by side.
+This function plots the results of a cluster analysis and a multi-dimensional
+scaling (MDS) plot based on molecular formula data.
 }
 \details{
 Plot Cluster Analysis and Multi-Dimensional Scaling
+
+The input data are first converted to a wide sample-by-feature matrix using
+\code{\link[=as_ume_matrix]{as_ume_matrix()}}. A dissimilarity matrix is then calculated with
+\code{vegan::vegdist()}, followed by hierarchical clustering and non-metric MDS.
+
+The default distance method is \code{"euclidean"}, which is suitable for
+log-ratio transformed data such as \code{logratio_value} and also valid for
+normalized intensities. For non-negative intensity data such as \code{norm_int},
+\code{"bray"} can be a useful alternative.
 }
 \note{
-This function requires the \code{vegan} package for the Bray-Curtis
-dissimilarity and MDS calculations.
+For CLR/ALR-transformed log-ratio values, use \code{dist_method = "euclidean"}.
+For non-negative normalized intensities, \code{dist_method = "bray"} is also
+commonly used.
 }
 \examples{
-# Example with demo data
-  out <- uplot_cluster(mfd = mf_data_demo, grp = "file", int_col = "norm_int")
-  out$dendrogram
-  out$mds
+out <- uplot_cluster(
+  mfd = mf_data_demo,
+  grp = "file_id",
+  int_col = "norm_int"
+)
+
+out$dendrogram
+out$mds
+
+\dontrun{
+mfd_lr <- calc_logratio(
+  mfd = mf_data_demo,
+  method = "clr",
+  zero = "min"
+)
+
+out_lr <- uplot_cluster(
+  mfd = mfd_lr,
+  grp = "file_id",
+  int_col = "logratio_value",
+  dist_method = "euclidean"
+)
+}
 
 }
 \seealso{
-Other uplots: 
-\code{\link{uplot_cvm}()},
-\code{\link{uplot_dbe_minus_o_freq}()},
-\code{\link{uplot_dbe_vs_c}()},
-\code{\link{uplot_dbe_vs_ma}()},
-\code{\link{uplot_dbe_vs_o}()},
-\code{\link{uplot_freq_ma}()},
-\code{\link{uplot_freq_vs_ppm}()},
-\code{\link{uplot_hc_vs_m}()},
-\code{\link{uplot_heteroatoms}()},
-\code{\link{uplot_isotope_precision}()},
-\code{\link{uplot_kmd}()},
-\code{\link{uplot_lcms}()},
-\code{\link{uplot_ma_vs_mz}()},
-\code{\link{uplot_ms}()},
-\code{\link{uplot_n_mf_per_sample}()},
-\code{\link{uplot_pca}()},
-\code{\link{uplot_ratios}()},
-\code{\link{uplot_reproducibility}()},
-\code{\link{uplot_ri_vs_sample}()},
-\code{\link{uplot_vk}()}
+Other uplots:
+\code{\link[=uplot_cvm]{uplot_cvm()}},
+\code{\link[=uplot_dbe_minus_o_freq]{uplot_dbe_minus_o_freq()}},
+\code{\link[=uplot_dbe_vs_c]{uplot_dbe_vs_c()}},
+\code{\link[=uplot_dbe_vs_ma]{uplot_dbe_vs_ma()}},
+\code{\link[=uplot_dbe_vs_o]{uplot_dbe_vs_o()}},
+\code{\link[=uplot_freq_ma]{uplot_freq_ma()}},
+\code{\link[=uplot_freq_vs_ppm]{uplot_freq_vs_ppm()}},
+\code{\link[=uplot_hc_vs_m]{uplot_hc_vs_m()}},
+\code{\link[=uplot_heteroatoms]{uplot_heteroatoms()}},
+\code{\link[=uplot_isotope_precision]{uplot_isotope_precision()}},
+\code{\link[=uplot_kmd]{uplot_kmd()}},
+\code{\link[=uplot_lcms]{uplot_lcms()}},
+\code{\link[=uplot_ma_vs_mz]{uplot_ma_vs_mz()}},
+\code{\link[=uplot_ms]{uplot_ms()}},
+\code{\link[=uplot_n_mf_per_sample]{uplot_n_mf_per_sample()}},
+\code{\link[=uplot_pca]{uplot_pca()}},
+\code{\link[=uplot_ratios]{uplot_ratios()}},
+\code{\link[=uplot_reproducibility]{uplot_reproducibility()}},
+\code{\link[=uplot_ri_vs_sample]{uplot_ri_vs_sample()}},
+\code{\link[=uplot_vk]{uplot_vk()}}
 }
 \concept{uplots}

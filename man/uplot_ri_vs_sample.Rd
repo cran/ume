@@ -2,73 +2,118 @@
 % Please edit documentation in R/uplot_ri_vs_sample.R
 \name{uplot_ri_vs_sample}
 \alias{uplot_ri_vs_sample}
-\title{Average Relative Intensity per Sample}
+\title{Median Relative Intensity per Sample}
 \usage{
 uplot_ri_vs_sample(
-  df,
+  mfd,
   int_col = "norm_int",
   grp = "file_id",
   col = "grey",
-  logo = TRUE,
   width = 0.3,
-  gg_size = 12
+  ...
 )
 }
 \arguments{
-\item{df}{A data.table containing at least:
+\item{mfd}{data.table with molecular formula data as derived from
+\code{ume::assign_formulas}. Column names of elements/isotopes must match names in
+the \code{isotope} column of \code{ume::masses}; values are integers representing
+counts per formula.}
+
+\item{int_col}{Character string specifying the column containing the
+intensity values. Default is \code{"norm_int"}.}
+
+\item{grp}{Character string specifying the sample or spectrum grouping
+column. Default is \code{"file_id"}.}
+
+\item{col}{Character string specifying the fill colour of the bars.
+Default is \code{"grey"}.}
+
+\item{width}{Numeric value specifying the bar width. Default is \code{0.3}.}
+
+\item{...}{
+  Arguments passed on to \code{\link{uplot_wrapper}}
+  \describe{
+    \item{\code{title}}{Optional character string. Plot title. Set \code{title_show = FALSE}
+to suppress the title entirely.}
+    \item{\code{title_show}}{Logical. Display the plot title? Default: \code{TRUE}.}
+    \item{\code{title_size}}{Numeric. Font size of the title (points).}
+    \item{\code{ume_logo}}{Logical. Add the UME package logo? Default: \code{TRUE}.}
+    \item{\code{ume_label}}{Logical. Add the vertical UME branding label?
+Default: \code{TRUE}.}
+    \item{\code{map_labels}}{A list specifying which variables should get mapped to
+human-readable labels using \code{uplots_map_labels()}. Expected elements:
+\code{x}, \code{y}, \code{colour}, \code{fill}, \code{size}. May be \code{NULL} to suppress mapping.}
+    \item{\code{p}}{A ggplot object created by a uplot_* function.}
+    \item{\code{palname}}{Colour palette name passed to f_colorz().}
+    \item{\code{col_bar}}{Logical. Show colour bar?}
+    \item{\code{colour_scale}}{Character. Controls how the colour aesthetic is handled.
+One of:
 \itemize{
-\item a column with relative intensity values (\code{int_col})
-\item a sample or file identifier (\code{grp})
+\item \code{"auto"} (default): Automatically chooses a continuous scale for numeric
+variables and a discrete scale for categorical variables.
+\item \code{"continuous"}: Forces a continuous colour scale.
+\item \code{"discrete"}: Forces a discrete colour scale.
+\item \code{"none"}: Do not modify the colour scale.
 }}
-
-\item{int_col}{Character. Column name containing relative intensity values.}
-
-\item{grp}{Character. Column name specifying sample / file grouping.}
-
-\item{col}{Character. Fill color for bars.}
-
-\item{logo}{Logical. If TRUE, adds a UME caption.}
-
-\item{width}{Numeric. Width of bars (default \code{0.3}).}
-
-\item{gg_size}{Base text size for \code{theme_uplots()}. Default = 12.}
+    \item{\code{x_npc_logo,y_npc_logo}}{NPC coordinates for logo placement.}
+    \item{\code{x_npc_label,y_npc_label}}{NPC coordinates for label placement.}
+    \item{\code{x_label_angle}}{Controls the orientation of labels on a discrete
+x-axis. Use \code{"auto"} to choose the angle based on the number and length
+of labels, or supply a numeric angle between 0 and 90 degrees.
+Default is \code{"auto"}.}
+    \item{\code{interactive}}{Logical. Return plotly object?}
+    \item{\code{plotly}}{Logical. If TRUE, return interactive plotly object.}
+    \item{\code{size_dots}}{Numeric. Size of the dots in the plot (default = 0.5).}
+    \item{\code{text_size}}{Numeric font size (in points).}
+  }}
 }
 \value{
-A \strong{ggplot2 object} containing a bar plot of per-sample median relative intensity.
+A \code{ggplot} object, or a \code{plotly} object when \code{interactive = TRUE} is passed
+through \code{...}.
 }
 \description{
-Creates a bar plot showing the \strong{median relative intensity} (default: \code{norm_int})
-for each sample (grouped by \code{file_id}).
-The overall dataset-wide median and standard deviation are shown in the title.
+Creates a bar plot showing the median intensity for each sample or spectrum,
+grouped by the column specified in \code{grp}.
+
+Groups are ordered by their median intensity. The dataset-wide median and
+standard deviation of the selected intensity variable are included in the
+plot title.
+
+Plot styling, axis-label orientation, branding, and optional Plotly
+conversion are handled by \code{uplot_wrapper()}.
 }
 \details{
-Plot Average Relative Intensity per Sample
+Plot Median Relative Intensity per Sample
 }
 \examples{
-uplot_ri_vs_sample(mf_data_demo, int_col = "norm_int", grp = "file")
+uplot_ri_vs_sample(
+  mfd = mf_data_demo,
+  int_col = "norm_int",
+  grp = "file"
+)
 
 }
 \seealso{
-Other uplots: 
-\code{\link{uplot_cluster}()},
-\code{\link{uplot_cvm}()},
-\code{\link{uplot_dbe_minus_o_freq}()},
-\code{\link{uplot_dbe_vs_c}()},
-\code{\link{uplot_dbe_vs_ma}()},
-\code{\link{uplot_dbe_vs_o}()},
-\code{\link{uplot_freq_ma}()},
-\code{\link{uplot_freq_vs_ppm}()},
-\code{\link{uplot_hc_vs_m}()},
-\code{\link{uplot_heteroatoms}()},
-\code{\link{uplot_isotope_precision}()},
-\code{\link{uplot_kmd}()},
-\code{\link{uplot_lcms}()},
-\code{\link{uplot_ma_vs_mz}()},
-\code{\link{uplot_ms}()},
-\code{\link{uplot_n_mf_per_sample}()},
-\code{\link{uplot_pca}()},
-\code{\link{uplot_ratios}()},
-\code{\link{uplot_reproducibility}()},
-\code{\link{uplot_vk}()}
+Other uplots:
+\code{\link[=uplot_cluster]{uplot_cluster()}},
+\code{\link[=uplot_cvm]{uplot_cvm()}},
+\code{\link[=uplot_dbe_minus_o_freq]{uplot_dbe_minus_o_freq()}},
+\code{\link[=uplot_dbe_vs_c]{uplot_dbe_vs_c()}},
+\code{\link[=uplot_dbe_vs_ma]{uplot_dbe_vs_ma()}},
+\code{\link[=uplot_dbe_vs_o]{uplot_dbe_vs_o()}},
+\code{\link[=uplot_freq_ma]{uplot_freq_ma()}},
+\code{\link[=uplot_freq_vs_ppm]{uplot_freq_vs_ppm()}},
+\code{\link[=uplot_hc_vs_m]{uplot_hc_vs_m()}},
+\code{\link[=uplot_heteroatoms]{uplot_heteroatoms()}},
+\code{\link[=uplot_isotope_precision]{uplot_isotope_precision()}},
+\code{\link[=uplot_kmd]{uplot_kmd()}},
+\code{\link[=uplot_lcms]{uplot_lcms()}},
+\code{\link[=uplot_ma_vs_mz]{uplot_ma_vs_mz()}},
+\code{\link[=uplot_ms]{uplot_ms()}},
+\code{\link[=uplot_n_mf_per_sample]{uplot_n_mf_per_sample()}},
+\code{\link[=uplot_pca]{uplot_pca()}},
+\code{\link[=uplot_ratios]{uplot_ratios()}},
+\code{\link[=uplot_reproducibility]{uplot_reproducibility()}},
+\code{\link[=uplot_vk]{uplot_vk()}}
 }
 \concept{uplots}

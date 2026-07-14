@@ -25,13 +25,12 @@ in the 'ume.formulas' data package.
 data(peaklist_demo)
 }
 \seealso{
-Other ume data: 
+Other ume data:
 \code{\link{known_mf}},
 \code{\link{masses}},
 \code{\link{mf_data_demo}},
-\code{\link{nice_labels_dt}},
 \code{\link{peaklist_demo}},
-\code{\link{tab_ume_labels}}
+\code{\link{ume_name_dictionary}}
 }
 \concept{ume data}
 \keyword{datasets}

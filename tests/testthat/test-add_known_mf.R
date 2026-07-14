@@ -62,7 +62,18 @@ test_that("add_known_mf(wide = TRUE) returns indicator columns", {
   expect_true("categories" %in% names(out))
 
   # Known categories present?
-  categ <- ume::tab_ume_labels[use_in_ume == 1, unique(label)]
+  category_col <- if ("name_pattern" %in% names(ume::ume_name_dictionary)) {
+    "name_pattern"
+  } else if ("ume_name" %in% names(ume::ume_name_dictionary)) {
+    "ume_name"
+  } else {
+    "label"
+  }
+
+  categ <- ume::ume_name_dictionary[
+    semantic_type == "formula_category",
+    unique(get(category_col))
+  ]
 
   # At least some indicator columns must exist
   expect_true(any(categ %in% names(out)))

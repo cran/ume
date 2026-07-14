@@ -19,8 +19,8 @@ remove_unknown_columns(df, excl_cols = NULL, search_term = " unknown", ...)
 This function removes columns that exclusively contain the value defined in 'search_term' (such as " unknown" (default)).
 }
 \seealso{
-Other Clean data output: 
-\code{\link{remove_id_columns}()}
+Other Clean data output:
+\code{\link[=remove_id_columns]{remove_id_columns()}}
 }
 \concept{Clean data output}
 \keyword{Remove}

@@ -8,6 +8,7 @@
 A data.table with ~9245 rows (formulas) and 65 variables:
 \describe{
 \item{file_id}{Unique ID (integer) for each analysis}
+\item{file}{A unique label for a mass spectrum or sample (character)}
 \item{peak_id}{Unique ID (integer) for each mass peak in the peak list 'pl'}
 \item{mz}{Mass to charge ratio of the singly charged molecular ion (numeric)}
 \item{i_magnitude}{Measured mass peak magnitude of the singly charged molecular ion (numeric)}
@@ -29,19 +30,29 @@ A data.table with ~9245 rows (formulas) and 65 variables:
 \item{kmd}{Kendrick mass defect (based on CH2-units) according to Kendrick (1963)}
 \item{ppm_filt}{Calculated threshold value for relative mass accuracy (in ppm) that can be used for formular filtering}
 \item{mf_id}{Identifier for each unique molecular formula identified in the unfiltered dataset}
-\item{CRAM}{Molecular formula that was identified (CRAM == 1) as carboxylic rich alicyclic molecule according to Hertkorn et al. (2006). See ume::known_mf for details.}
 \item{int13c}{Measured relative peak magnitude of the 13C1 isotope compared to the parent ion (0 if isotope was not existing)}
 \item{int15n}{Measured relative peak magnitude of the 15N1 isotope compared to the parent ion (0 if isotope was not existing)}
 \item{int34s}{Measured relative peak magnitude of the 34S1 isotope compared to the parent ion (0 if isotope was not existing)}
+\item{s_n}{Signal to noise ratio of the molecular ion (numeric)}
+\item{res}{Mass resolution of the peak / ion (numeric)}
+\item{del}{Mass difference between the calculated and measured mass}
 \item{dev_n_c}{Deviation of the 12C/13C isotope ratio represented in carbon numbers according to Koch et al. (2007)}
 \item{dbe_o}{DBE minus O}
 \item{nosc}{Nominal oxidation state of carbon according to LaRowe & Van Cappellen (2011)}
 \item{delg0_cox}{Standard molal Gibbs energies of the oxidation half reactions of organic compounds according to LaRowe & Van Cappellen (2011)}
+\item{relint13c_calc}{Calculated relative intensity of the 13C1-isotope compared to the parent ion}
+\item{int13c_calc}{Calculated absolute intensity of the 13C1-isotope compared to the parent ion}
+\item{relint34s_calc}{Calculated relative intensity of the 34S1-isotope compared to the parent ion}
+\item{int34s_calc}{Calculated absolute intensity of the 34S1-isotope compared to the parent ion}
+\item{snp_check}{Checks if a formula contains S, N, or P}
+\item{nsp_type}{Lists the number of N, S, and P atoms in a formula}
 \item{co_tot}{Total number of carbon and oxygen atoms in a molecular formula}
 \item{nsp_tot}{Total number of nitrogen, sulfur, and phosphorus atoms in a molecular formula}
 \item{n_occurrence_orig}{Number of occurrences of a molecular formula in the entire unfiltered set of formulas}
 \item{n_assignments_orig}{Number of molecular formula assignments per molecular mass in the unfiltered set of formulas}
+\item{int_bp}{Peak magnitude (intensity) of the base peak in a spectrum}
 \item{n_assignments}{Number of molecular formula assignments per molecular mass after filter process}
+\item{int_ref}{Reference intensity that was used for calculating the normalized intensity (norm_int)}
 \item{int_bp}{Magnitude of the base peak in a mass spectrum}
 \item{int_bp}{Total magnitude of the reference that was used for normalization (cf. calc_norm_int())}
 }
@@ -60,13 +71,12 @@ The metainformation
 data(mf_data_demo)
 }
 \seealso{
-Other ume data: 
+Other ume data:
 \code{\link{known_mf}},
 \code{\link{lib_demo}},
 \code{\link{masses}},
-\code{\link{nice_labels_dt}},
 \code{\link{peaklist_demo}},
-\code{\link{tab_ume_labels}}
+\code{\link{ume_name_dictionary}}
 }
 \concept{ume data}
 \keyword{datasets}

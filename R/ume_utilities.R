@@ -8,7 +8,6 @@
 #' @description Assigns molecular formulas to neutral molecular masses and calculates all parameters required for data evaluation, such as
 #' a posteriori filtering of molecular formulas, plotting, and statistics.
 #' The function uses a pre-build molecular formula library.
-
 #' @inheritParams main_docu
 #' @inheritDotParams calc_ma_abs
 #' @inheritDotParams calc_neutral_mass
@@ -22,7 +21,16 @@
 #' @import data.table
 #' @return A data.table having molecular formula assignments for each mass.
 #' @examples
+#'
+#' \dontshow{
+#' old_threads <- data.table::setDTthreads(1)
+#' }
 #' ume_assign_formulas(pl = peaklist_demo, formula_library = lib_demo, pol = "neg", ma_dev = 0.2)
+#'
+#' \dontshow{
+#' data.table::setDTthreads(old_threads)
+#' }
+#'
 #' @details All function arguments:
 #' args(filter_mf_data)
 #' args(filter_int)
@@ -34,7 +42,9 @@ ume_assign_formulas <- function(pl,
                                 ...) {
 
 # Assign formulas
+
   mfd <- assign_formulas(pl = pl, formula_library = formula_library, ...)
+
 
 # Evaluate isotopes and calculate parameters, etc.
   mfd <-  eval_isotopes(mfd = mfd, ...) |>

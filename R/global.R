@@ -17,7 +17,7 @@ utils::globalVariables(c('masses','mz','isotope','valence','label','dbe','mf','m
                          , "grDevices", "col2rgb", "colorRampPalette", "gray"
                          , "rainbow", "rgb", "terrain.colors"
                          , "graphics", "lines", "mtext", "par"
-                         , 'viridis', 'inferno', 'nice_labels_dt', 'name_pattern', 'name_substitute'
+                         , 'viridis', 'inferno', 'name_pattern', 'name_substitute'
                          , 'NOP', 'NOPS', 'NOS', 'OPS', 'PSN'
                          , 'create_ume_formula_library'
                          , 'max_oc', 'max_hc', 'max_nc', 'max_pc', 'max_sc', 'min_s', 'max_s', 'min_p'
@@ -29,13 +29,13 @@ utils::globalVariables(c('masses','mz','isotope','valence','label','dbe','mf','m
                          , 'z_var'
                          , 'n_calibrants'
                          , 'sample_tag', 'intensity'
-                         , 'ideg', 'i_magnitude_neg', 'i_magnitude_pos'
+                         , 'ideg'
+                         # 'i_magnitude_neg', 'i_magnitude_pos'
                          , 'iterr', 'iterr2'
-                         , 'i_magnitude_neg', 'i_magnitude_pos'
-                         , 'i_magnitude_sum_neg', 'i_magnitude_sum_pos'
-                         , 'i_magnitude_sum_neg2', 'i_magnitude_sum_pos2'
-                         , 'i_magnitude_length_neg2', 'i_magnitude_length_pos2'
-                         , 'i_magnitude_length_neg', 'i_magnitude_length_pos'
+                         # , 'i_magnitude_sum_neg', 'i_magnitude_sum_pos'
+                         # , 'i_magnitude_sum_neg2', 'i_magnitude_sum_pos2'
+                         # , 'i_magnitude_length_neg2', 'i_magnitude_length_pos2'
+                         # , 'i_magnitude_length_neg', 'i_magnitude_length_pos'
                          , '..cols', 'NEG'
                          , '..col_file_id'
                          , '..label'
@@ -45,10 +45,4 @@ utils::globalVariables(c('masses','mz','isotope','valence','label','dbe','mf','m
                          , '..idvars', 'count', 'count_element'
                          )
 )
-
-# utils::globalVariables(c(names(known_mf)))
-# utils::globalVariables(names(data("lib_demo")))
-# utils::globalVariables(names(data("masses")))
-# utils::globalVariables(names(data("mf_data_demo")))
-# utils::globalVariables(names(data("tab_ume_labels")))
 

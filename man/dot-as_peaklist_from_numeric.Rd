@@ -28,9 +28,9 @@ A \code{"col_history"} attribute is added to track that the object was
 constructed from a numeric vector.
 }
 \seealso{
-Other peaklist helpers: 
-\code{\link{.filter_peaklist_basic}()},
-\code{\link{.load_peaklist_file}()}
+Other peaklist helpers:
+\code{\link[=.filter_peaklist_basic]{.filter_peaklist_basic()}},
+\code{\link[=.load_peaklist_file]{.load_peaklist_file()}}
 }
 \concept{peaklist helpers}
 \keyword{internal}

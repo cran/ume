@@ -335,7 +335,7 @@ check_mfd <- function(mfd, ...){
     setnames(mfd,
              iso_names$orig_name,
              iso_names$label,
-             skip_absent = T)
+             skip_absent = TRUE)
   }
 
 # File_id existing?

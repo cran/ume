@@ -17,13 +17,13 @@ This function processes all PDF files in a specified folder, extracting acquisit
 parameters from each Bruker PDF report and returns them as a combined \code{data.table}.
 }
 \seealso{
-Other internal functions: 
-\code{\link{build_isotope_map}()},
-\code{\link{create_custom_formula_library}()},
-\code{\link{extract_aquisition_params}()},
-\code{\link{read_xml_peaklist}()},
-\code{\link{search_mf_targets}()},
-\code{\link{validate_isotope_presence}()}
+Other internal functions:
+\code{\link[=build_isotope_map]{build_isotope_map()}},
+\code{\link[=create_custom_formula_library]{create_custom_formula_library()}},
+\code{\link[=extract_aquisition_params]{extract_aquisition_params()}},
+\code{\link[=read_xml_peaklist]{read_xml_peaklist()}},
+\code{\link[=search_mf_targets]{search_mf_targets()}},
+\code{\link[=validate_isotope_presence]{validate_isotope_presence()}}
 }
 \concept{internal functions}
 \keyword{internal}

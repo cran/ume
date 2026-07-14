@@ -6,6 +6,7 @@
 #' @inheritParams main_docu
 #' @inheritDotParams f_colorz
 #'
+#' @param title Character. Plot title. Default `"Van Krevelen Diagram"`.
 #' @param projection If TRUE, median z-values per (oc, hc) are used.
 #' @param median_vK Add median VK point.
 #' @param col_median Color of the marker for the median O/C and H/C value (Default = "white")
@@ -13,10 +14,17 @@
 #'
 #' @family uplots
 #' @return ggplot or plotly object
+#'
+#' @examples
+#' uplot_vk(mf_data_demo, z_var = "norm_int")
+#'
+#' # Custom title, e.g. used internally by uplot_ratios()
+#' uplot_vk(mf_data_demo, z_var = "norm_int", title = "Custom VK title")
+#'
 #' @export
-
 uplot_vk <- function(mfd,
                      z_var = "norm_int",
+                     title = "Van Krevelen Diagram",
                      projection = TRUE,
                      palname = "viridis",
                      median_vK = TRUE,
@@ -57,21 +65,13 @@ uplot_vk <- function(mfd,
   if (!is.character(pal_vec) || length(pal_vec) < 2)
     stop("Palette generation failed: pal_vec must be a vector of hex colors.")
 
-  # --- Base ggplot (ohne Theme, ohne Labelmapping) ------------------------------
-  # p <- ggplot(mfd_vk, aes(x = oc, y = hc, color = z)) +
-  #   geom_point(size = size_dots) +
-  #   scale_color_gradientn(
-  #     colours = pal_vec,
-  #     name = z_var,
-  #     guide = if (col_bar) "colourbar" else "none"
-  #   )
+  # --- Base ggplot ---------------------------------------------------------------
   p <- ggplot(mfd_vk, aes(x = oc, y = hc, color = z)) +
     geom_point(size = size_dots) +
     scale_color_gradientn(
       colours = pal_vec,
       guide = if (col_bar) "colourbar" else "none"
     )
-
 
   # --- Median marker ------------------------------------------------------------
   if (median_vK) {
@@ -99,7 +99,6 @@ uplot_vk <- function(mfd,
                colour = "grey20", linewidth = 0.7)
   }
 
-
   # --- Define automatic label mapping -------------------------------------------
   map_labels <- list(
     x      = "oc",
@@ -108,12 +107,10 @@ uplot_vk <- function(mfd,
   )
 
   # --- Delegation an Wrapper ----------------------------------------------------
-
   uplot_wrapper(
     p,
-    title      = "Van Krevelen Diagram",
+    title      = title,
     map_labels = map_labels,
     ...
   )
-
 }

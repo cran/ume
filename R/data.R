@@ -53,10 +53,8 @@
 #'
 #' @format A data.table having 288 rows and 23 variables:
 #' \describe{
-#' \item{element}{Element symbol in lower case}
+#' \item{label}{Element symbol including nominal isotopic mass}
 #' \item{symbol}{Element symbol in upper case}
-#' \item{isotope}{Isotope symbol in lower case}
-#' \item{label}{Isotope symbol in upper case}
 #' \item{nm}{Nominal mass of the isotope}
 #' \item{exact_mass}{Exact mass of the isotope}
 #' \item{mole_fraction}{Mole fraction compared to all isotopes of an element}
@@ -79,6 +77,7 @@
 #' @format A data.table with ~9245 rows (formulas) and 65 variables:
 #' \describe{
 #' \item{file_id}{Unique ID (integer) for each analysis}
+#' \item{file}{A unique label for a mass spectrum or sample (character)}
 #' \item{peak_id}{Unique ID (integer) for each mass peak in the peak list 'pl'}
 #' \item{mz}{Mass to charge ratio of the singly charged molecular ion (numeric)}
 #' \item{i_magnitude}{Measured mass peak magnitude of the singly charged molecular ion (numeric)}
@@ -100,19 +99,29 @@
 #' \item{kmd}{Kendrick mass defect (based on CH2-units) according to Kendrick (1963)}
 #' \item{ppm_filt}{Calculated threshold value for relative mass accuracy (in ppm) that can be used for formular filtering}
 #' \item{mf_id}{Identifier for each unique molecular formula identified in the unfiltered dataset}
-#' \item{CRAM}{Molecular formula that was identified (CRAM == 1) as carboxylic rich alicyclic molecule according to Hertkorn et al. (2006). See ume::known_mf for details.}
 #' \item{int13c}{Measured relative peak magnitude of the 13C1 isotope compared to the parent ion (0 if isotope was not existing)}
 #' \item{int15n}{Measured relative peak magnitude of the 15N1 isotope compared to the parent ion (0 if isotope was not existing)}
 #' \item{int34s}{Measured relative peak magnitude of the 34S1 isotope compared to the parent ion (0 if isotope was not existing)}
+#' \item{s_n}{Signal to noise ratio of the molecular ion (numeric)}
+#' \item{res}{Mass resolution of the peak / ion (numeric)}
+#' \item{del}{Mass difference between the calculated and measured mass}
 #' \item{dev_n_c}{Deviation of the 12C/13C isotope ratio represented in carbon numbers according to Koch et al. (2007)}
 #' \item{dbe_o}{DBE minus O}
 #' \item{nosc}{Nominal oxidation state of carbon according to LaRowe & Van Cappellen (2011)}
 #' \item{delg0_cox}{Standard molal Gibbs energies of the oxidation half reactions of organic compounds according to LaRowe & Van Cappellen (2011)}
+#' \item{relint13c_calc}{Calculated relative intensity of the 13C1-isotope compared to the parent ion}
+#' \item{int13c_calc}{Calculated absolute intensity of the 13C1-isotope compared to the parent ion}
+#' \item{relint34s_calc}{Calculated relative intensity of the 34S1-isotope compared to the parent ion}
+#' \item{int34s_calc}{Calculated absolute intensity of the 34S1-isotope compared to the parent ion}
+#' \item{snp_check}{Checks if a formula contains S, N, or P}
+#' \item{nsp_type}{Lists the number of N, S, and P atoms in a formula}
 #' \item{co_tot}{Total number of carbon and oxygen atoms in a molecular formula}
 #' \item{nsp_tot}{Total number of nitrogen, sulfur, and phosphorus atoms in a molecular formula}
 #' \item{n_occurrence_orig}{Number of occurrences of a molecular formula in the entire unfiltered set of formulas}
 #' \item{n_assignments_orig}{Number of molecular formula assignments per molecular mass in the unfiltered set of formulas}
+#' \item{int_bp}{Peak magnitude (intensity) of the base peak in a spectrum}
 #' \item{n_assignments}{Number of molecular formula assignments per molecular mass after filter process}
+#' \item{int_ref}{Reference intensity that was used for calculating the normalized intensity (norm_int)}
 #' \item{int_bp}{Magnitude of the base peak in a mass spectrum}
 #' \item{int_bp}{Total magnitude of the reference that was used for normalization (cf. calc_norm_int())}
 #' }
@@ -133,41 +142,18 @@
 #' @family ume data
 #' @format A data.table with ~300,000 rows and 14 variables:
 #' \describe{
-#' \item{mz}{Mass to charge ratio (numeric)}
+#' \item{mf_kf_id}{Unique identifier for formulas in known_mf}
 #' \item{mf}{molecular formula}
+#' \item{category}{Grouping of molecular formulas into topics}
+#' \item{info1 - 4}{Additional information on the formula}
+#' \item{reference}{Reference in which the formula was mentioned}
+#' \item{mass}{Exact neutral mass of the formula}
+#' \item{last_update}{Last update in the source database}
+
 #' }
 #' @source {taken from www.awi.de}
 #' @examples data(known_mf)
 "known_mf"
-
-
-
-#' @title Labels of UME columns.
-#' @name tab_ume_labels
-#' @format A data.table that is derived from the MarChem database:
-#' \describe{
-#' \item{label}{Identifier for each label}
-#' \item{nice_label}{Label that can be used e.g. in figures}
-#' \item{use_in_ume}{Shows if label is used in the UME shiny app}
-#' }
-#' @family ume data
-#' @source {taken from www.awi.de}
-#' @examples data(tab_ume_labels)
-"tab_ume_labels"
-
-
-#' @title nice_labels_dt
-#' @name nice_labels_dt
-#' @family ume data
-#' @format A data.table with labels that can be used for plots
-#' \describe{
-#' \item{name_substitute}{Name that will be displayed instead of the standard column name}
-#' \item{name_pattern}{Name of the standard column in ume tables}
-#' }
-#' @source {taken from www.awi.de}
-#' @examples data(nice_labels_dt)
-"nice_labels_dt"
-
 
 #' @title Internal raster of the UME logo
 #' @name ume_logo_raster
@@ -184,4 +170,78 @@
 #'
 #' @usage NULL
 #' @keywords internal
+"ume_logo_raster"
+
+
+#' UME name dictionary
+#'
+#' @title UME name dictionary
+#'
+#' @description
+#' A compact dictionary table used internally by UME for column-name
+#' normalization, mapping external software names to UME names, and assigning
+#' human-readable labels in tables, plots, and reports.
+#'
+#' The object is generated from the MarChem database table
+#' `tab_admin_name_dictionary`.
+#'
+#' @format
+#' A `data.table` with the following columns:
+#'
+#' \describe{
+#'   \item{source_system}{
+#'     Character. Source system of the name, e.g. `"UME"` or `"lambda_miner"`.
+#'   }
+#'   \item{source_name}{
+#'     Character. Original name as used in the source system.
+#'   }
+#'   \item{label}{
+#'     Character. Canonical UME name.
+#'   }
+#'   \item{synonym_name}{
+#'     Character. Alternative or external name mapped to `label`.
+#'   }
+#'   \item{nice_label}{
+#'     Character. Human-readable label used for plotting, tables, and reports.
+#'   }
+#'   \item{semantic_type}{
+#'     Character. Type of mapped concept, e.g. `"col_name"` or
+#'     `"formula_category"`.
+#'   }
+#'   \item{target}{
+#'     Character. Intended target context, e.g. `"ume_labels"`, `"known_mf"`,
+#'     or `"mfd"`.
+#'   }
+#'   \item{priority}{
+#'     Integer. Mapping priority used when multiple mappings are available.
+#'   }
+#'   \item{unit}{
+#'     Character. Optional unit associated with the variable.
+#'   }
+#' }
+#'
+#' @details
+#' For internal UME labels, `source_name`, `synonym_name`, and `label` are often
+#' identical. For external sources, `synonym_name` stores the external column
+#' name and `label` stores the corresponding UME name.
+#'
+#' Examples include:
+#'
+#' \itemize{
+#'   \item `peak_mz` -> `mz`
+#'   \item `formula_error_relative` -> `ppm`
+#'   \item `measurement_name` -> `file_id`
+#' }
+#'
+#' Formula category labels such as `CRAM`, `ideg_neg`, or `marine_dom` are also
+#' stored in this object and can be used to create readable column names after
+#' reshaping operations.
+#'
+#' @seealso
+#' `as_peaklist()`
+#'
+#' @family ume data
+#' @keywords datasets
+#' @name ume_name_dictionary
+"ume_name_dictionary"
 NULL

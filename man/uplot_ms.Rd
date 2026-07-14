@@ -16,8 +16,9 @@ uplot_ms(
 )
 }
 \arguments{
-\item{pl}{A \code{data.table} containing at least columns for mass-to-charge ratio
-and peak magnitude (e.g. a peak list or molecular formula data).}
+\item{pl}{data.table containing peak data. Mandatory columns include neutral
+molecular mass (\code{mass}), peak magnitude (\code{i_magnitude}), and a peak
+identifier (\code{peak_id}).}
 
 \item{mass}{Character. Name of the column containing mass-to-charge or mass
 information (default = \code{"mz"}).}
@@ -47,31 +48,31 @@ Plots a mass spectrum, showing peak magnitude versus mass-to-charge ratio (m/z).
 Optionally reduces the dataset by selecting the most abundant peaks per spectrum.
 }
 \examples{
-uplot_ms(pl = peaklist_demo, data_reduction = 0.1, plotly = TRUE)
-uplot_ms(pl = peaklist_demo, data_reduction = 1, plotly = FALSE)
+uplot_ms(pl = peaklist_demo, data_reduction = 0.1, plotly = TRUE, label = "file")
+uplot_ms(pl = mf_data_demo, data_reduction = 1, plotly = FALSE, label = "file")
 
 }
 \seealso{
-Other uplots: 
-\code{\link{uplot_cluster}()},
-\code{\link{uplot_cvm}()},
-\code{\link{uplot_dbe_minus_o_freq}()},
-\code{\link{uplot_dbe_vs_c}()},
-\code{\link{uplot_dbe_vs_ma}()},
-\code{\link{uplot_dbe_vs_o}()},
-\code{\link{uplot_freq_ma}()},
-\code{\link{uplot_freq_vs_ppm}()},
-\code{\link{uplot_hc_vs_m}()},
-\code{\link{uplot_heteroatoms}()},
-\code{\link{uplot_isotope_precision}()},
-\code{\link{uplot_kmd}()},
-\code{\link{uplot_lcms}()},
-\code{\link{uplot_ma_vs_mz}()},
-\code{\link{uplot_n_mf_per_sample}()},
-\code{\link{uplot_pca}()},
-\code{\link{uplot_ratios}()},
-\code{\link{uplot_reproducibility}()},
-\code{\link{uplot_ri_vs_sample}()},
-\code{\link{uplot_vk}()}
+Other uplots:
+\code{\link[=uplot_cluster]{uplot_cluster()}},
+\code{\link[=uplot_cvm]{uplot_cvm()}},
+\code{\link[=uplot_dbe_minus_o_freq]{uplot_dbe_minus_o_freq()}},
+\code{\link[=uplot_dbe_vs_c]{uplot_dbe_vs_c()}},
+\code{\link[=uplot_dbe_vs_ma]{uplot_dbe_vs_ma()}},
+\code{\link[=uplot_dbe_vs_o]{uplot_dbe_vs_o()}},
+\code{\link[=uplot_freq_ma]{uplot_freq_ma()}},
+\code{\link[=uplot_freq_vs_ppm]{uplot_freq_vs_ppm()}},
+\code{\link[=uplot_hc_vs_m]{uplot_hc_vs_m()}},
+\code{\link[=uplot_heteroatoms]{uplot_heteroatoms()}},
+\code{\link[=uplot_isotope_precision]{uplot_isotope_precision()}},
+\code{\link[=uplot_kmd]{uplot_kmd()}},
+\code{\link[=uplot_lcms]{uplot_lcms()}},
+\code{\link[=uplot_ma_vs_mz]{uplot_ma_vs_mz()}},
+\code{\link[=uplot_n_mf_per_sample]{uplot_n_mf_per_sample()}},
+\code{\link[=uplot_pca]{uplot_pca()}},
+\code{\link[=uplot_ratios]{uplot_ratios()}},
+\code{\link[=uplot_reproducibility]{uplot_reproducibility()}},
+\code{\link[=uplot_ri_vs_sample]{uplot_ri_vs_sample()}},
+\code{\link[=uplot_vk]{uplot_vk()}}
 }
 \concept{uplots}

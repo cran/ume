@@ -56,7 +56,13 @@
 #' @author Boris P. Koch
 #'
 #' @examples
+#'
 #' # Example using demo data and demo peak list:
+#'
+#' \dontshow{
+#' old_threads <- data.table::setDTthreads(1)
+#' }
+#'
 #' assign_formulas(pl = peaklist_demo,
 #'                 formula_library = ume::lib_demo,
 #'                 pol = "neg",
@@ -66,6 +72,11 @@
 #'  # Example using a given mass and UME demo library:
 #'  mfd <- assign_formulas(pl = 254.0426527, formula_library = ume::lib_demo,
 #'  pol = "neutral", ma_dev = 0.5, verbose = TRUE)
+#'
+#' \dontshow{
+#' data.table::setDTthreads(old_threads)
+#' }
+#'
 #' @export
 
 assign_formulas <- function(pl,
@@ -165,7 +176,7 @@ assign_formulas <- function(pl,
   # Loop through the formulas in 'formula_library' and filter the peak list
   # based on each formula's mass
 
-  for (i in 1:nrow(formula_library)) {
+  for (i in seq_len(nrow(formula_library))) {
   # Filter `pl` to get only peaks that fall within a range around the formula mass
     filtered_pl_chunk <- pl[m_min >= min(formula_library[i,mass])-1 & m_max <= max(formula_library[i, mass])+1]
 

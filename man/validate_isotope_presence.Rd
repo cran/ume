@@ -97,13 +97,13 @@ isotope systems found.
 }
 
 \seealso{
-Other internal functions: 
-\code{\link{build_isotope_map}()},
-\code{\link{create_custom_formula_library}()},
-\code{\link{extract_aquisition_params}()},
-\code{\link{extract_aquisition_params_from_folder}()},
-\code{\link{read_xml_peaklist}()},
-\code{\link{search_mf_targets}()}
+Other internal functions:
+\code{\link[=build_isotope_map]{build_isotope_map()}},
+\code{\link[=create_custom_formula_library]{create_custom_formula_library()}},
+\code{\link[=extract_aquisition_params]{extract_aquisition_params()}},
+\code{\link[=extract_aquisition_params_from_folder]{extract_aquisition_params_from_folder()}},
+\code{\link[=read_xml_peaklist]{read_xml_peaklist()}},
+\code{\link[=search_mf_targets]{search_mf_targets()}}
 }
 \author{
 Boris Koch

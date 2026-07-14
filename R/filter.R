@@ -76,7 +76,7 @@ filter_mf_data <- function(mfd,
   # n_min=0; n_max=999; s_min=0; s_max=2; p_min=0; p_max=999;
   # oc_min=0; oc_max=999; hc_min=0; hc_max=999; nc_min=0; nc_max=99;
   # c13_max=999; s34_max=999; n15_max=999; cl35_max=999; cl37_max=999;
-  # n_occurrence_=1; verbose=T
+  # n_occurrence_=1; verbose = TRUE
   # ... <- NULL
 
   .msg("Length of input formula list: %d formulas", nrow(mfd))

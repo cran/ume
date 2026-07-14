@@ -108,11 +108,10 @@ calc_recalibrate_ms <- function(pl,
 
   m_diff <- m_uncalib <- NULL
 
-  # Number of unique file_ids at the beginning
+# Number of unique file_ids at the beginning
   file_id_size <- length(unique(pl[, get(col_spectrum_id)]))
-  file_id_size
 
-  # Number of peaks at the beginning:
+# Number of peaks at the beginning:
   n_peaks_orig <- pl[, .N]
 
 # Load list of calibrants ####
@@ -130,10 +129,8 @@ calc_recalibrate_ms <- function(pl,
   }
 
 # Assign calibrant formulas to peaklist ####
-  cols <- unique(c(col_spectrum_id, "file_id", "file", "peak_id", "mz", "i_magnitude"))
-  if("ret_time_min" %in% names(pl)){
-    cols <- c(cols, "ret_time_min") # add retention time
-  }
+  cols <- intersect(names(pl),
+                    unique(c(col_spectrum_id, "file_id", "file", "filename", "peak_id", "mz", "i_magnitude", "ret_time_min")))
 
 # Assign calibration masses / formulas to peaklist
   cal_peaks <- assign_formulas(pl = pl[, ..cols], formula_library = ref, ma_dev = ma_dev, pol = pol, verbose = T)

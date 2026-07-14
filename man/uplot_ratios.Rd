@@ -5,7 +5,7 @@
 \title{Molecular Formula Ratio Plot (Sample vs Control)}
 \usage{
 uplot_ratios(
-  df,
+  mfd,
   upper = 90,
   lower = -90,
   grp = "file_id",
@@ -13,7 +13,6 @@ uplot_ratios(
   control,
   sample,
   uniques = FALSE,
-  conservative = FALSE,
   palname = "ratios",
   distrib = TRUE,
   main = NA,
@@ -21,7 +20,7 @@ uplot_ratios(
 )
 }
 \arguments{
-\item{df}{A data.table containing at least columns:
+\item{mfd}{A data.table containing at least columns:
 \code{mf}, \code{oc}, \code{hc}, grouping variable \code{grp}, and intensity column \code{int_col}.}
 
 \item{upper, lower}{Ratio filtering limits (default 90 / -90)}
@@ -36,9 +35,7 @@ uplot_ratios(
 
 \item{uniques}{Logical: highlight uniquely present formulas}
 
-\item{conservative}{Logical: stricter uniqueness definition}
-
-\item{palname}{Color palette for projection}
+\item{palname}{Color palette for the Van Krevelen projection}
 
 \item{distrib}{Logical: include ratio distribution plot}
 
@@ -62,27 +59,38 @@ and plots the ratio distribution.
 \details{
 Ratio Plot in Van Krevelen Space
 }
+\examples{
+out <- uplot_ratios(
+  mfd     = mf_data_demo,
+  grp     = "file",
+  control = "Nsea_a",
+  sample  = "Fjord 01a"
+)
+out$plot_ratio_vk
+out$plot_ratio_distr
+
+}
 \seealso{
-Other uplots: 
-\code{\link{uplot_cluster}()},
-\code{\link{uplot_cvm}()},
-\code{\link{uplot_dbe_minus_o_freq}()},
-\code{\link{uplot_dbe_vs_c}()},
-\code{\link{uplot_dbe_vs_ma}()},
-\code{\link{uplot_dbe_vs_o}()},
-\code{\link{uplot_freq_ma}()},
-\code{\link{uplot_freq_vs_ppm}()},
-\code{\link{uplot_hc_vs_m}()},
-\code{\link{uplot_heteroatoms}()},
-\code{\link{uplot_isotope_precision}()},
-\code{\link{uplot_kmd}()},
-\code{\link{uplot_lcms}()},
-\code{\link{uplot_ma_vs_mz}()},
-\code{\link{uplot_ms}()},
-\code{\link{uplot_n_mf_per_sample}()},
-\code{\link{uplot_pca}()},
-\code{\link{uplot_reproducibility}()},
-\code{\link{uplot_ri_vs_sample}()},
-\code{\link{uplot_vk}()}
+Other uplots:
+\code{\link[=uplot_cluster]{uplot_cluster()}},
+\code{\link[=uplot_cvm]{uplot_cvm()}},
+\code{\link[=uplot_dbe_minus_o_freq]{uplot_dbe_minus_o_freq()}},
+\code{\link[=uplot_dbe_vs_c]{uplot_dbe_vs_c()}},
+\code{\link[=uplot_dbe_vs_ma]{uplot_dbe_vs_ma()}},
+\code{\link[=uplot_dbe_vs_o]{uplot_dbe_vs_o()}},
+\code{\link[=uplot_freq_ma]{uplot_freq_ma()}},
+\code{\link[=uplot_freq_vs_ppm]{uplot_freq_vs_ppm()}},
+\code{\link[=uplot_hc_vs_m]{uplot_hc_vs_m()}},
+\code{\link[=uplot_heteroatoms]{uplot_heteroatoms()}},
+\code{\link[=uplot_isotope_precision]{uplot_isotope_precision()}},
+\code{\link[=uplot_kmd]{uplot_kmd()}},
+\code{\link[=uplot_lcms]{uplot_lcms()}},
+\code{\link[=uplot_ma_vs_mz]{uplot_ma_vs_mz()}},
+\code{\link[=uplot_ms]{uplot_ms()}},
+\code{\link[=uplot_n_mf_per_sample]{uplot_n_mf_per_sample()}},
+\code{\link[=uplot_pca]{uplot_pca()}},
+\code{\link[=uplot_reproducibility]{uplot_reproducibility()}},
+\code{\link[=uplot_ri_vs_sample]{uplot_ri_vs_sample()}},
+\code{\link[=uplot_vk]{uplot_vk()}}
 }
 \concept{uplots}

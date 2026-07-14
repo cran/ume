@@ -6,7 +6,6 @@
 #' for each individual peak (peak_id) in a given mass spectrum (ms_id).
 #'
 #' @inheritParams main_docu
-# @inheritParams order_columns
 #' @keywords misc internal
 #' @return data.table; an additional column "n_occurrence" is added to the original table mfd
 
@@ -19,7 +18,7 @@ calc_number_occurrence <- function(mfd,
 
 # renew occurrence: number of occurrences of each formula in the entire dataset
   isotope_info <- get_isotope_info(mfd = mfd)
-  n_occurrence <- mfd[, n_occurrence := .N, by = c(isotope_info[,isotope])]
+  n_occurrence <- mfd[, n_occurrence := .N, by = c(isotope_info[, label])]
 
   return(n_occurrence)
 }

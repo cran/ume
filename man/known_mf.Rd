@@ -7,8 +7,13 @@
 \format{
 A data.table with ~300,000 rows and 14 variables:
 \describe{
-\item{mz}{Mass to charge ratio (numeric)}
+\item{mf_kf_id}{Unique identifier for formulas in known_mf}
 \item{mf}{molecular formula}
+\item{category}{Grouping of molecular formulas into topics}
+\item{info1 - 4}{Additional information on the formula}
+\item{reference}{Reference in which the formula was mentioned}
+\item{mass}{Exact neutral mass of the formula}
+\item{last_update}{Last update in the source database}
 }
 }
 \source{
@@ -29,13 +34,12 @@ CRAM molecular formulas are taken from the supplementary material that is provid
 data(known_mf)
 }
 \seealso{
-Other ume data: 
+Other ume data:
 \code{\link{lib_demo}},
 \code{\link{masses}},
 \code{\link{mf_data_demo}},
-\code{\link{nice_labels_dt}},
 \code{\link{peaklist_demo}},
-\code{\link{tab_ume_labels}}
+\code{\link{ume_name_dictionary}}
 }
 \concept{ume data}
 \keyword{datasets}

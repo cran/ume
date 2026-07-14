@@ -15,7 +15,7 @@ counts per formula.}
 \item{verbose}{logical; if \code{TRUE}, show progress messages.}
 
 \item{...}{
-  Arguments passed on to \code{\link[=filter_mf_data]{filter_mf_data}}, \code{\link[=subset_known_mf]{subset_known_mf}}, \code{\link[=calc_norm_int]{calc_norm_int}}, \code{\link[=filter_int]{filter_int}}, \code{\link[=remove_blanks]{remove_blanks}}
+  Arguments passed on to \code{\link{filter_mf_data}}, \code{\link{subset_known_mf}}, \code{\link{calc_norm_int}}, \code{\link{filter_int}}, \code{\link{remove_blanks}}
   \describe{
     \item{\code{c_iso_check}}{(TRUE / FALSE); check if formulas are verified by the presence of the main daughter isotope}
     \item{\code{n_iso_check}}{(TRUE / FALSE); check if formulas are verified by the presence of the main daughter isotope}
@@ -69,16 +69,16 @@ ume_filter_formulas(mfd = mf_data_demo, dbe_o_max = 15, norm_int_min = 2)
 A wrapper function to filter molecular formulas according to a evaluation parameters.
 }
 \seealso{
-Other Formula subsetting: 
-\code{\link{filter_int}()},
-\code{\link{filter_mass_accuracy}()},
-\code{\link{filter_mf_data}()},
-\code{\link{remove_blanks}()},
-\code{\link{subset_known_mf}()},
-\code{\link{ume_assign_formulas}()}
+Other Formula subsetting:
+\code{\link[=filter_int]{filter_int()}},
+\code{\link[=filter_mass_accuracy]{filter_mass_accuracy()}},
+\code{\link[=filter_mf_data]{filter_mf_data()}},
+\code{\link[=remove_blanks]{remove_blanks()}},
+\code{\link[=subset_known_mf]{subset_known_mf()}},
+\code{\link[=ume_assign_formulas]{ume_assign_formulas()}}
 
-Other ume wrapper: 
-\code{\link{ume_assign_formulas}()}
+Other ume wrapper:
+\code{\link[=ume_assign_formulas]{ume_assign_formulas()}}
 }
 \concept{Formula subsetting}
 \concept{ume wrapper}

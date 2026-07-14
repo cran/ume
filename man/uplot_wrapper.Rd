@@ -22,6 +22,7 @@ uplot_wrapper(
   x_npc_label = 0.03,
   y_npc_label = 0.08,
   map_labels = NULL,
+  x_label_angle = "auto",
   plotly = FALSE,
   interactive = FALSE,
   ...
@@ -68,6 +69,11 @@ Default: \code{TRUE}.}
 human-readable labels using \code{uplots_map_labels()}. Expected elements:
 \code{x}, \code{y}, \code{colour}, \code{fill}, \code{size}. May be \code{NULL} to suppress mapping.}
 
+\item{x_label_angle}{Controls the orientation of labels on a discrete
+x-axis. Use \code{"auto"} to choose the angle based on the number and length
+of labels, or supply a numeric angle between 0 and 90 degrees.
+Default is \code{"auto"}.}
+
 \item{plotly}{Logical. If TRUE, return interactive plotly object.}
 
 \item{interactive}{Logical. Return plotly object?}
@@ -93,11 +99,4 @@ object, including:
 
 It is used by all \verb{uplot_*()} functions and is \strong{not exported}.
 }
-\keyword{Internal}
-\keyword{UME}
-\keyword{consistent}
-\keyword{for}
 \keyword{internal}
-\keyword{plot}
-\keyword{styling}
-\keyword{wrapper}

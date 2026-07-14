@@ -32,7 +32,7 @@ mfd_with_isotopes <- add_missing_element_columns(mfd = mf_data_demo)
 mfd_with_15n <- add_missing_element_columns(mfd = mf_data_demo, missing_cols = c("15n", "na"))
 }
 \seealso{
-Other tools: 
-\code{\link{order_columns}()}
+Other tools:
+\code{\link[=order_columns]{order_columns()}}
 }
 \concept{tools}

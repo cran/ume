@@ -19,9 +19,10 @@ and a unique file/analysis name (file_id).
 Remove rows having missing values for either m/z (mz) or peak magnitude (i_magnitude).
 }
 \seealso{
-Other check ume objects: 
-\code{\link{as_peaklist}()},
-\code{\link{check_formula_library}()}
+Other check ume objects:
+\code{\link[=as_mfd]{as_mfd()}},
+\code{\link[=as_peaklist]{as_peaklist()}},
+\code{\link[=check_formula_library]{check_formula_library()}}
 }
 \concept{check ume objects}
 \keyword{internal}

@@ -49,10 +49,10 @@ substitution was generated (e.g. \code{"C"}, \code{"N"}, \code{"S"}).
 }
 }
 \seealso{
-Other isotopes: 
-\code{\link{calc_isotope_pattern}()},
-\code{\link{eval_isotopes}()},
-\code{\link{uplot_isotope_precision}()}
+Other isotopes:
+\code{\link[=calc_isotope_pattern]{calc_isotope_pattern()}},
+\code{\link[=eval_isotopes]{eval_isotopes()}},
+\code{\link[=uplot_isotope_precision]{uplot_isotope_precision()}}
 }
 \concept{isotopes}
 \keyword{isotopes}

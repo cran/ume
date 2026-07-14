@@ -127,9 +127,12 @@ test_that("multi-letter element symbols with counts are parsed correctly", {
 })
 
 test_that("Some formulas contain", {
-  res <- convert_molecular_formula_to_data_table(
-    "Mg2Cl3H4C5[37Cl2][37Cl4]Mo",
-    isotope_default = "most_abundant"
+  expect_warning(
+    res <- convert_molecular_formula_to_data_table(
+      "Mg2Cl3H4C5[37Cl2][37Cl4]Mo",
+      isotope_default = "most_abundant"
+    ),
+    "repeated element or isotope tokens"
   )
 
   expect_true("98Mo" %in% names(res))
@@ -147,3 +150,4 @@ test_that("invalid isotope_default is rejected", {
     "'arg' should be one of"
   )
 })
+

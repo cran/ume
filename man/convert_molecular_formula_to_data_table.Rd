@@ -61,9 +61,9 @@ ordering:
 }
 }
 \seealso{
-Other molecular formula functions: 
-\code{\link{check_neutral_mf}()},
-\code{\link{convert_data_table_to_molecular_formulas}()}
+Other molecular formula functions:
+\code{\link[=check_neutral_mf]{check_neutral_mf()}},
+\code{\link[=convert_data_table_to_molecular_formulas]{convert_data_table_to_molecular_formulas()}}
 }
 \concept{molecular formula functions}
 \keyword{chemistry}

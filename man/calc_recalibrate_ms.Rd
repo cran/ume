@@ -54,7 +54,7 @@ identified.}
 \item{verbose}{logical; if \code{TRUE}, show progress messages.}
 
 \item{...}{
-  Arguments passed on to \code{\link[=assign_formulas]{assign_formulas}}, \code{\link[=calc_neutral_mass]{calc_neutral_mass}}, \code{\link[=calc_ma_abs]{calc_ma_abs}}
+  Arguments passed on to \code{\link{assign_formulas}}, \code{\link{calc_neutral_mass}}, \code{\link{calc_ma_abs}}
   \describe{
     \item{\code{formula_library}}{Molecular formula library: a predefined data.table used for
 assigning molecular formulas to a peak list and for mass calibration. The library
@@ -63,8 +63,9 @@ are available in the R package \emph{ume.formulas} and further described in
 Leefmann et al. (2019). A standard library for marine dissolved organic matter is
 \code{ume.formulas::lib_02}. New libraries can be built using
 \code{ume::create_ume_formula_library()}.}
-    \item{\code{mz}}{Numeric vector of m/z values (> 0).}
     \item{\code{pol}}{Character: \code{"neg"}, \code{"pos"}, or \code{"neutral"}.}
+    \item{\code{mz}}{String. Name of the column that contains mass-to-charge information
+(default: \code{"mz"}).}
     \item{\code{m}}{Measured mass}
     \item{\code{ma_dev}}{Mass accuracy in +/- parts per million (ppm)}
   }}
@@ -104,18 +105,18 @@ calibrants can be corrected using median calibration parameters derived from
 other spectra.
 }
 \seealso{
-Other calculations: 
-\code{\link{calc_data_summary}()},
-\code{\link{calc_dbe}()},
-\code{\link{calc_eval_params}()},
-\code{\link{calc_exact_mass}()},
-\code{\link{calc_ideg}()},
-\code{\link{calc_ma}()},
-\code{\link{calc_neutral_mass}()},
-\code{\link{calc_nm}()},
-\code{\link{calc_norm_int}()},
-\code{\link{calc_number_assignment}()},
-\code{\link{calc_number_occurrence}()}
+Other calculations:
+\code{\link[=calc_data_summary]{calc_data_summary()}},
+\code{\link[=calc_dbe]{calc_dbe()}},
+\code{\link[=calc_eval_params]{calc_eval_params()}},
+\code{\link[=calc_exact_mass]{calc_exact_mass()}},
+\code{\link[=calc_ideg]{calc_ideg()}},
+\code{\link[=calc_ma]{calc_ma()}},
+\code{\link[=calc_neutral_mass]{calc_neutral_mass()}},
+\code{\link[=calc_nm]{calc_nm()}},
+\code{\link[=calc_norm_int]{calc_norm_int()}},
+\code{\link[=calc_number_assignment]{calc_number_assignment()}},
+\code{\link[=calc_number_occurrence]{calc_number_occurrence()}}
 }
 \author{
 Boris P. Koch

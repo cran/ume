@@ -18,8 +18,7 @@
 #'   - intensity vs RSD scatter plot
 #'   - binned median RSD plot
 #'
-#' @param df A data.table or data.frame containing at least columns `mf`
-#'          and the intensity column defined in `ri`.
+#' @inheritParams main_docu
 #' @param ri Character string: name of the intensity column. Default: `"norm_int"`.
 #'
 #' @return A list containing:
@@ -39,20 +38,20 @@
 #' out$plot_bins
 #'
 #' @export
-uplot_reproducibility <- function(df, ri = "norm_int") {
+uplot_reproducibility <- function(mfd, ri = "norm_int") {
 
   rsd <- mrsd <- bin <- NULL
 
   # --------------------------------------------------------------------
   # Safety & validation
   # --------------------------------------------------------------------
-  if (!"mf" %in% names(df))
+  if (!"mf" %in% names(mfd))
     stop("Column 'mf' not found in df.")
 
-  if (!ri %in% names(df))
+  if (!ri %in% names(mfd))
     stop("Relative intensity column '", ri, "' not found in df.")
 
-  df <- as.data.table(df)
+  df <- as.data.table(mfd)
 
   # --------------------------------------------------------------------
   # Compute summary statistics per molecular formula

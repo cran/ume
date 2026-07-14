@@ -93,13 +93,13 @@ This function filters molecular formulas by isotope numbers, element ratios, etc
 filter_mf_data(mfd = mf_data_demo, dbe_o_max = 10)
 }
 \seealso{
-Other Formula subsetting: 
-\code{\link{filter_int}()},
-\code{\link{filter_mass_accuracy}()},
-\code{\link{remove_blanks}()},
-\code{\link{subset_known_mf}()},
-\code{\link{ume_assign_formulas}()},
-\code{\link{ume_filter_formulas}()}
+Other Formula subsetting:
+\code{\link[=filter_int]{filter_int()}},
+\code{\link[=filter_mass_accuracy]{filter_mass_accuracy()}},
+\code{\link[=remove_blanks]{remove_blanks()}},
+\code{\link[=subset_known_mf]{subset_known_mf()}},
+\code{\link[=ume_assign_formulas]{ume_assign_formulas()}},
+\code{\link[=ume_filter_formulas]{ume_filter_formulas()}}
 }
 \author{
 Boris P. Koch

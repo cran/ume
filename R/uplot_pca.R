@@ -6,24 +6,29 @@
 #'
 #' @description
 #' Performs Principal Component Analysis (PCA) on molecular formula intensity
-#' data and visualizes the results as a PCA score plot and a Van Krevelen plot
-#' colored by PC1 loadings.
+#' or log-ratio data and visualizes the results as a PCA score plot and a
+#' Van Krevelen plot colored by PC1 loadings.
 #'
 #' @details
 #' The PCA is performed on a wide matrix with one row per group defined by
-#' `grp` and one column per molecular formula (`mf`). Intensities are aggregated
+#' `grp` and one column per molecular formula (`mf`). Values are aggregated
 #' using the mean if multiple values occur for the same combination of `grp`
 #' and `mf`.
 #'
 #' Columns with zero variance are removed before PCA because they cannot be
-#' scaled. The argument `grp` defines the observational unit for the PCA, for
-#' example `"file_id"`, `"sample_id"`, or `"ms_id"`.
+#' scaled. If `int_col = "logratio_value"`, PCA scaling is disabled by default
+#' because CLR/ALR values are already log-ratio transformed.
 #'
 #' @inheritParams main_docu
 #' @param grp Character. Name of the column used to define rows/samples in the
 #'   PCA matrix.
-#' @param int_col Character. Name of the intensity column used for PCA
+#' @param int_col Character. Name of the value column used for PCA
 #'   (default = `"norm_int"`).
+#' @param scale_pca Logical or `NULL`. If `NULL`, PCA scaling is disabled for
+#'   `int_col = "logratio_value"` and enabled otherwise.
+#' @param fill Numeric or `NULL`. Fill value used when converting to a wide
+#'   matrix. If `NULL`, missing combinations are filled with `NA` for
+#'   `int_col = "logratio_value"` and with `0` otherwise.
 #' @param palname Character. Name of the color palette passed to `uplot_vk()`
 #'   (default = `"viridis"`).
 #' @param col_bar Logical. If `TRUE`, show the color bar in the Van Krevelen
@@ -51,27 +56,41 @@
 #' res$fig_pca
 #' res$fig_vk
 #'
-#' @note
-#' The function uses [stats::prcomp()] for PCA and [uplot_vk()] for the
-#' Van Krevelen plot.
+#' \dontrun{
+#' mfd_lr <- calc_logratio(
+#'   mfd = mf_data_demo,
+#'   method = "clr",
+#'   zero = "min"
+#' )
 #'
-#' @seealso [uplot_vk()]
+#' res_lr <- uplot_pca(
+#'   mfd = mfd_lr,
+#'   grp = "file_id",
+#'   int_col = "logratio_value"
+#' )
+#' }
+#'
+#' @note
+#' For `logratio_value`, `scale_pca = FALSE` is used by default. For normalized
+#' intensities such as `norm_int`, `scale_pca = TRUE` is used by default.
+#'
+#' @seealso [uplot_vk()], [calc_logratio()]
 #'
 #' @import data.table
-#' @importFrom stats prcomp var
+#' @importFrom stats prcomp var complete.cases
 #' @importFrom plotly plot_ly layout
 #' @export
-
 uplot_pca <- function(mfd,
                       grp,
                       int_col = "norm_int",
+                      scale_pca = NULL,
+                      fill = NULL,
                       palname = "viridis",
                       col_bar = TRUE,
                       ...) {
 
-  mf <- PC1 <- PC2 <- pc1_load <- pc2_load <- ..score_cols <- NULL
+  mf <- PC1 <- PC2 <- pc1_load <- pc2_load <- NULL
 
-  # --- Input checks ---------------------------------------------------------
   if (!data.table::is.data.table(mfd)) {
     mfd <- data.table::as.data.table(mfd)
   } else {
@@ -82,8 +101,32 @@ uplot_pca <- function(mfd,
     stop("'grp' must be a single column name.", call. = FALSE)
   }
 
-  if (!is.character(int_col) || length(int_col) != 1L || is.na(int_col) || !nzchar(int_col)) {
+  if (!is.character(int_col) ||
+      length(int_col) != 1L ||
+      is.na(int_col) ||
+      !nzchar(int_col)) {
     stop("'int_col' must be a single column name.", call. = FALSE)
+  }
+
+  if (is.null(scale_pca)) {
+    scale_pca <- !identical(int_col, "logratio_value")
+  }
+
+  if (!is.logical(scale_pca) ||
+      length(scale_pca) != 1L ||
+      is.na(scale_pca)) {
+    stop("'scale_pca' must be TRUE, FALSE, or NULL.", call. = FALSE)
+  }
+
+  if (is.null(fill)) {
+    fill <- if (identical(int_col, "logratio_value")) NA_real_ else 0
+  }
+
+  if (!is.numeric(fill) || length(fill) != 1L) {
+    stop(
+      "'fill' must be a single numeric value, NA_real_, or NULL.",
+      call. = FALSE
+    )
   }
 
   needed_cols <- c("mf", grp, int_col)
@@ -97,30 +140,39 @@ uplot_pca <- function(mfd,
     )
   }
 
-  # --- Pivot table: groups × molecular formulas -----------------------------
-  df_pivot <- data.table::dcast(
-    mfd,
-    formula = stats::as.formula(paste0(grp, " ~ mf")),
-    value.var = int_col,
+  df_pivot <- as_ume_matrix(
+    mfd = mfd,
+    grp = grp,
+    feature_col = "mf",
+    value_col = int_col,
     fun.aggregate = mean,
-    fill = 0
+    fill = fill,
+    as_matrix = FALSE
   )
-
-  if (nrow(df_pivot) < 2L) {
-    stop("PCA requires at least two groups defined by 'grp'.", call. = FALSE)
-  }
-
-  group_values <- df_pivot[[grp]]
-
-  df_pivot <- as.data.frame(df_pivot)
-  rownames(df_pivot) <- as.character(group_values)
-  df_pivot[[grp]] <- NULL
 
   if (ncol(df_pivot) < 2L) {
     stop("PCA requires at least two molecular formula columns.", call. = FALSE)
   }
 
-  # --- Remove zero-variance columns -----------------------------------------
+  if (anyNA(df_pivot)) {
+    keep_rows <- stats::complete.cases(df_pivot)
+
+    if (!any(keep_rows)) {
+      stop(
+        "No complete rows remain after removing missing values from the PCA matrix. ",
+        "For log-ratio data, consider returning a complete log-ratio table from ",
+        "calc_logratio() or use an appropriate fill value.",
+        call. = FALSE
+      )
+    }
+
+    df_pivot <- df_pivot[keep_rows, , drop = FALSE]
+  }
+
+  if (nrow(df_pivot) < 3L) {
+    stop("PCA requires at least three complete groups.", call. = FALSE)
+  }
+
   zero_var <- vapply(
     df_pivot,
     function(x) {
@@ -140,20 +192,20 @@ uplot_pca <- function(mfd,
     )
   }
 
-  # --- PCA ------------------------------------------------------------------
-  pca <- stats::prcomp(df_pivot, scale. = TRUE)
+  pca <- stats::prcomp(
+    df_pivot,
+    scale. = scale_pca
+  )
 
   t_score <- data.table::as.data.table(pca$x)
   t_score[, (grp) := rownames(pca$x)]
   data.table::setcolorder(t_score, c(grp, setdiff(names(t_score), grp)))
 
-  # --- Axis labels ----------------------------------------------------------
   pc_var <- pca$sdev^2 / sum(pca$sdev^2) * 100
 
   xlab <- sprintf("PC1 (%.3g%%)", pc_var[1])
   ylab <- sprintf("PC2 (%.3g%%)", pc_var[2])
 
-  # --- Plotly PCA score plot ------------------------------------------------
   x_min <- min(t_score$PC1, na.rm = TRUE)
   x_max <- max(t_score$PC1, na.rm = TRUE)
 
@@ -177,11 +229,9 @@ uplot_pca <- function(mfd,
       title = ""
     )
 
-  # --- PCA loadings ---------------------------------------------------------
   loadings <- data.table::as.data.table(pca$rotation)
   loadings[, mf := rownames(pca$rotation)]
 
-  # --- Merge PC loadings onto molecular formula table -----------------------
   mfd2 <- merge(
     mfd,
     loadings[, .(mf, pc1_load = PC1, pc2_load = PC2)],
@@ -191,18 +241,15 @@ uplot_pca <- function(mfd,
 
   mfd2 <- mfd2[!is.na(pc1_load)]
 
-  # --- Merge PCA scores back to molecular formula table ---------------------
   score_cols <- c(grp, "PC1", "PC2")
 
-  # data.table joins require identical column types
   if (!identical(class(t_score[[grp]]), class(mfd2[[grp]]))) {
     t_score[, (grp) := as.character(get(grp))]
     mfd2[, (grp) := as.character(get(grp))]
   }
 
-  mfd2 <- t_score[, ..score_cols][mfd2, on = grp]
+  mfd2 <- t_score[, score_cols, with = FALSE][mfd2, on = grp]
 
-  # --- Van Krevelen plot projected by PC1 loadings --------------------------
   fig_vk <- uplot_vk(
     mfd = mfd2,
     z_var = "pc1_load",
@@ -212,7 +259,6 @@ uplot_pca <- function(mfd,
     ...
   )
 
-  # --- Return results -------------------------------------------------------
   list(
     pca = pca,
     t_score = t_score,

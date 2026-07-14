@@ -33,13 +33,13 @@ Builds a library based on a list of molecular formulas.
 The main stable isotope masses 13C1, 15N1, and 34S1 are automatically added.
 }
 \seealso{
-Other internal functions: 
-\code{\link{build_isotope_map}()},
-\code{\link{extract_aquisition_params}()},
-\code{\link{extract_aquisition_params_from_folder}()},
-\code{\link{read_xml_peaklist}()},
-\code{\link{search_mf_targets}()},
-\code{\link{validate_isotope_presence}()}
+Other internal functions:
+\code{\link[=build_isotope_map]{build_isotope_map()}},
+\code{\link[=extract_aquisition_params]{extract_aquisition_params()}},
+\code{\link[=extract_aquisition_params_from_folder]{extract_aquisition_params_from_folder()}},
+\code{\link[=read_xml_peaklist]{read_xml_peaklist()}},
+\code{\link[=search_mf_targets]{search_mf_targets()}},
+\code{\link[=validate_isotope_presence]{validate_isotope_presence()}}
 }
 \author{
 Boris Koch

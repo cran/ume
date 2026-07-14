@@ -56,13 +56,13 @@ The resulting isotope map always contains at most two isotopes per element
 (parent and daughter), ranked by natural abundance.
 }
 \seealso{
-Other internal functions: 
-\code{\link{create_custom_formula_library}()},
-\code{\link{extract_aquisition_params}()},
-\code{\link{extract_aquisition_params_from_folder}()},
-\code{\link{read_xml_peaklist}()},
-\code{\link{search_mf_targets}()},
-\code{\link{validate_isotope_presence}()}
+Other internal functions:
+\code{\link[=create_custom_formula_library]{create_custom_formula_library()}},
+\code{\link[=extract_aquisition_params]{extract_aquisition_params()}},
+\code{\link[=extract_aquisition_params_from_folder]{extract_aquisition_params_from_folder()}},
+\code{\link[=read_xml_peaklist]{read_xml_peaklist()}},
+\code{\link[=search_mf_targets]{search_mf_targets()}},
+\code{\link[=validate_isotope_presence]{validate_isotope_presence()}}
 }
 \author{
 Boris Koch
